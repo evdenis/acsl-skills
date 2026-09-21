@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this skillset, please cite it as below."
+title: "ACSL / Frama-C / WP skills"
+authors:
+  - family-names: Efremov
+    given-names: Denis
+    orcid: "https://orcid.org/0000-0002-9916-056X"
+version: 1.0.0
+date-released: 2026-09-14
+license: MIT
+repository-code: "https://github.com/evdenis/acsl-skills"
