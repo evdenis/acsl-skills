@@ -73,7 +73,27 @@ Why each one is not optional:
   across runs or every iteration re-proves everything.
 - `-wp-report-json` — machine-readable status. Branch the loop on this, not on the log text.
 - `-wp-par` — prover parallelism. `wp.sh` defaults to `nproc`; a hand-tuned lower value
-  measurably loses on a many-core machine.
+  measurably loses on a many-core machine. But `nproc` counts SMT threads, so at `nproc` the
+  physical cores are oversubscribed, and a goal whose only budget is a timeout proves or not
+  depending on machine load. One project raised it to `2 x nproc`, then reverted that after
+  "trivial proofs end up in an unknown state". When results must be reproducible, make
+  `-wp-steps` the budget (`## Determinism`).
+
+## Determinism
+
+A timeout is a property of the machine and its load; a step count is a property of the goal.
+For a proof that must give the same answer on every run and every machine:
+
+- **Steps are the budget, the timeout is a backstop.** `-wp-steps N` bounds Alt-Ergo
+  deterministically. Keep `-wp-timeout` well above the time `N` steps take on a loaded machine,
+  or the timeout fires first and the result is load-dependent again. A 20k-line parser proves
+  with 500000 steps under a 60 s timeout [v].
+- **Steps are per prover.** The number means something different to each solver. Calibrate it
+  for Alt-Ergo, and do not read CVC5 or Z3 results from a run that set it for Alt-Ergo.
+- **One proof run at a time.** Two WP runs side by side each assume they have the machine.
+- **Re-check a failure without the cache.** The cache stores `Timeout` results and replays
+  them at the same timeout. A goal that failed under load keeps failing from the cache:
+  re-check with `-C none` (`wp.sh`) or a fresh session.
 
 ## Proof cache
 
