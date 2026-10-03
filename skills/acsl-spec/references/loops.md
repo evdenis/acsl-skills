@@ -91,6 +91,45 @@ instead of a pointer-difference obligation, and WP will not invent it
 (`frama-c-wp/references/limitations.md` C-11). The contract half of this pattern, including
 what to do when the loop writes to the buffer it walks, is in `references/patterns.md`.
 
+**Window walk** — a loop that consumes a buffer element by element, each element parsed by a
+callee whose `progress` postcondition bounds what it ate (`references/parsers.md`). The cursor
+and the remaining length move together, and the invariant is about the window still ahead:
+
+```c
+/*@ loop invariant bound:  remain <= len;
+    loop invariant window: remain > 0 ==> \valid_read(buf + (0 .. remain - 1));
+    loop assigns buf, remain, n, tag, vlen, eaten;   // every out-parameter the call fills
+    loop variant remain; */
+while (remain > 0) {
+  if (parse_tlv(buf, remain, &tag, &vlen, &eaten) != 0) return -1;
+  buf += eaten; remain -= eaten; n++;
+}
+```
+
+No ghost index and no relation to `\at(buf, Pre)` is needed for memory safety. The variant
+decreases because the callee guarantees `eaten >= 1`. The locals the call writes through
+`&tag`, `&vlen`, `&eaten` belong in `loop assigns` like any other write. Full example:
+`assets/parser.c`.
+
+**Facts about an advanced pointer, restated on the entry pointer** — when the code moves `buf`
+and later reads it at constant offsets from where it started, carry the invariant on both:
+
+```c
+buf += 2;
+/*@ loop invariant digits:    \forall integer x; 0 <= x < i     ==> '0' <= buf[x] <= '9';
+    loop invariant digits_at: \forall integer x; 2 <= x < i + 2 ==> '0' <= \at(buf, Pre)[x] <= '9';
+    ... */
+```
+
+`digits_at` is logically redundant. But WP states a later goal over the entry pointer:
+`buf[8]` becomes `\at(buf, Pre)[10]` once `buf` has moved by 2. `digits_at` matches that term
+directly, where `digits` first makes the solver find `x` with `2 + x == 10`. In a date parser
+this took six call-site preconditions from 5–10 s or a timeout to about 0.1 s each [v]
+(`frama-c-wp/references/auto-active.md` §5).
+
+**`loop unroll N`** is read by Eva only, as a precision hint. WP ignores it, so it never
+replaces an invariant (`frama-c-wp/references/eva-wp.md`).
+
 **Nested loops** — the inner loop must restate everything the outer invariant needs. WP does
 not carry the outer invariant into the inner loop for free.
 

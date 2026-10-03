@@ -146,6 +146,12 @@ read as one.
 - **Keep terms syntactically identical** between caller and callee via one shared `.acsl`
   header — the solver matches syntactically far more often than it reasons semantically.
 - **Bound quantifiers tightly**, and split large functions: VC size grows with path count.
+- **Match the term shape the goal uses.** The solver instantiates a `\forall` only when a
+  goal term matches its pattern. A digit-check invariant over the advanced pointer,
+  `\forall x; ... ==> '0' <= buf[x] <= '9'` with `buf == \at(buf, Pre) + 2`, does not fire on
+  a later call's precondition about `\at(buf, Pre)[10]` without solving `2 + x == 10`. Stating
+  the same fact over `\at(buf, Pre)[x]` took those goals from 5–10 s or a timeout, on every
+  prover, to about 0.1 s each [v] (`acsl-spec/references/loops.md` `## Patterns`).
 - **State the fact in the callee, not the caller.** A caller holding only a pointer difference
   cannot rebuild the pointer (`references/limitations.md` C-11); inside the callee a ghost
   index still exists — `acsl-spec/references/patterns.md`.
