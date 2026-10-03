@@ -145,7 +145,7 @@ which is what copying the whole `skills/` directory gives you.
 |---|---|
 | `scripts/wp.sh` | the standard run: preamble, verified flags, soundness scan. `-S` folds the smoke pass into the same invocation (~20% faster than running both) |
 | `scripts/wp-smoke.sh` | the vacuity gate on its own |
-| `scripts/wp-goal.sh` | drill into one function or clause; `-r` dumps the raw VC |
+| `scripts/wp-goal.sh` | drill into one function or clause; `-r` dumps the raw VC; `-x` takes the same extra flags the failing run used |
 | `wp-coq/scripts/coq-iter.sh` | fast headless Coq typecheck |
 
 All take `-I DIR` (repeatable) for annotation includes and `-j N` for prover parallelism.
