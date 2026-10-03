@@ -204,3 +204,5 @@ either with `-C`.
 | `-wp-tactic '?'` / `-wp-auto '?'` | list the registered tactics / strategies |
 | `-wp-msg-key prover` | show the exact prover command line |
 | `-wp-proof-trace` | keep prover output for valid goals |
+| `-wp-no-init-const` | hide `const` initialisers from WP — `references/limitations.md` C-12 |
+| `-report` / `-report-csv f` | consolidated status of every property, across plug-ins — `references/eva-wp.md` |

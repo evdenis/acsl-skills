@@ -58,7 +58,10 @@ outcome, not a regression — those goals were leaning on it. Report the drop an
 false (`frama-c-wp/references/limitations.md` B-18).
 
 Report honestly against this list. If part of the file could not be proved, say which
-functions and why, rather than reporting the rest as success.
+functions and why, rather than reporting the rest as success. Name the configuration that was
+proved (the `#define`s and machdep in effect) and the toolchain versions. If the contracts only
+promise absence of runtime errors, say so too: that is not functional correctness
+(`acsl-spec/references/parsers.md`).
 
 `Memory model hypotheses for function` under criterion 4: `wp.sh` makes callers prove them by
 default (`-wp-check-memory-model`) and reports them as `CHECKED`, not as a finding
@@ -105,6 +108,16 @@ hand-written Coq script.
 | WP aborted, or the C shape is the problem | `verifiable-c` |
 | writing new C intended for proof | `verifiable-c` |
 | a goal genuinely needs induction and step 3 could not express it | `wp-coq` |
+
+## Eva then WP
+
+Frama-C also supports a second method for absence of runtime errors. Eva's abstract
+interpretation runs from a harness, and WP proves only what Eva leaves open. It is an
+alternative to `-wp-rte`, not a default, and can be the right tool for RTE-freeness of a large
+existing codebase. Its guarantee holds only for the harness's
+inputs, so it does **not** meet the list above. Report such a result as "RTE-free for the
+harness's inputs, by Eva then WP", with the consolidated status, and alongside the `wp.sh`
+number for the same files. When to choose it and how: `frama-c-wp/references/eva-wp.md`.
 
 ## Retrofitting onto unannotated code
 

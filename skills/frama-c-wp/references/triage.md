@@ -111,9 +111,11 @@ See the `wp-coq` skill.
 | `No default assigns clause, using …` | per-behavior `assigns` only | add a default-behavior `assigns` |
 | `Memory model hypotheses for function 'f'` | the memory model, plain `Typed` included, assumes separation (e.g. out-parameter vs a global table) | `wp.sh` checks them by default (`-wp-check-memory-model`) and reports `CHECKED`. As `UNSOUND`, the run turned the check off: remove `-wp-no-check-memory-model`. As a failed `…_wp_typed_requires` goal, a caller really passes aliasing pointers |
 | `…_assert_rte_pointer_value` unproved | a pointer is formed outside its object: `base + off` before the NULL test or on an empty window, a cursor before the start (`-warn-invalid-pointer`) | form the pointer only once it is known to be in the object — `verifiable-c/references/style.md` P40 |
-| `…_assert_rte_pointer_value` `(Degenerated)`, listed as `ASSUME` by `wp.sh` | a function pointer loaded from memory; WP cannot express `\valid_function` | nothing to fix in WP; the assumption is recorded. |
+| `…_assert_rte_pointer_value` `(Degenerated)`, listed as `ASSUME` by `wp.sh` | a function pointer loaded from memory; WP cannot express `\valid_function` | nothing to fix in WP; the assumption is recorded. Eva can discharge it (`references/eva-wp.md`) |
+| `wp:pedantic-assigns` … `No 'assigns \result \from ...'` | a function returning a pointer has no `\from` for it | `assigns \result \from <inputs>;` instead of `assigns \nothing;` — `acsl-spec/references/parsers.md` |
 | `Non-natural loop detected` | `goto` back-edge | rewrite as a structured loop — WP skipped the function |
 | `Failed smoke-test` | vacuous spec or dead code | fix the spec, never the smoke test |
+| `Failed smoke-test` on `dead_code` in a defensive branch | the branch is redundant: an earlier check or a `requires` already excludes it | delete it, or keep it with a comment naming why. Not a vacuous contract: on a 20k-line parser all 10 smoke failures were of this kind, no `dead_assumes`. A NULL check on a table entry is dead for Eva, which reads the table, but live for WP, which does not |
 | `... not implemented yet` in an annotation | unsupported ACSL construct | `references/limitations.md` tier A, re-express it |
 
 ## Do not do these

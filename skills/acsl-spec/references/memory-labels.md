@@ -76,6 +76,8 @@ ghost code can prove `\false`.
 
 `\aligned`, `\valid_function`, `\fresh`, `\allocable`, `\freeable`, `\dangling`, `\allocation`.
 See `frama-c-wp/references/limitations.md` A-12 to A-14. `-wp-rte` skips the RTE guards for
-pointer alignment and for calls through a function pointer. Under `-warn-invalid-pointer`,
-loading a function pointer from memory yields a `\valid_function` goal even with `-wp-rte`,
-which `wp.sh` lists as `ASSUME`.
+pointer alignment and for calls through a function pointer. The RTE plug-in run on its own
+(`-rte`) generates them, and Eva can discharge them; WP still cannot
+(`frama-c-wp/references/eva-wp.md`). Under `-warn-invalid-pointer`, loading a function pointer
+from memory yields a `\valid_function` goal even with `-wp-rte`, which `wp.sh` lists as
+`ASSUME`.

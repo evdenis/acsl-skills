@@ -264,11 +264,11 @@ if [ "$QUICK" = 0 ]; then
   echo "--- templates typecheck (this gap shipped a broken template once)"
   t=$(mktemp -d)
   cp skills/acsl-spec/assets/* "$t"/ 2>/dev/null
-  cp skills/frama-c-wp/assets/lemma-function.c "$t"/ 2>/dev/null
+  cp skills/frama-c-wp/assets/lemma-function.c skills/frama-c-wp/assets/eva-harness.c "$t"/ 2>/dev/null
   tpl=0
   ( cd "$t" && cp contract.h example.h 2>/dev/null
     printf '#include "logic.acsl"\nint main(void){return 0;}\n' > la.c
-    for c in contract.h la.c loop.c lemma-function.c; do
+    for c in contract.h la.c loop.c lemma-function.c parser.c eva-harness.c; do
       out=$(frama-c -pp-annot -cpp-extra-args="-I." "$c" 2>&1 \
             | grep -iE 'unbound|Ignoring (global annotation|specification)|User Error')
       [ -z "$out" ] || { echo "  FAIL   $c: $(echo "$out" | head -1)"; exit 1; }

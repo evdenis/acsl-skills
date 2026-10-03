@@ -89,9 +89,13 @@ r = f(x);
 ```
 
 Without it WP assumes the callee may be anything, including this function, and `assigns`
-collapses. With it, 16/18 goals proved. `\valid_function` is **not** implemented in WP, so WP
-never proves "this is a real function pointer". `wp.sh` lists the goals that need it as
-`ASSUME`. Record that as an assumption.
+collapses. With it, 16/18 goals proved. When the pointer comes from a table, also state the
+target set as a goal, `//@ assert fp \in {inc, inc2};`, which WP proves from a `const`
+initialiser (`references/parsers.md`).
+
+`\valid_function` is **not** implemented in WP, so WP never proves "this is a real function
+pointer". `wp.sh` lists the goals that need it as `ASSUME`. Record that as an assumption, or
+have Eva discharge it (`frama-c-wp/references/eva-wp.md`).
 
 ## Integer bounds
 

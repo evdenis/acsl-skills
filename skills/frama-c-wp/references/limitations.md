@@ -44,7 +44,7 @@ counts as done (B-5).
 | A-10 | Set comprehension used as a value | `Concretization for comprehension sets not implemented yet` [src] | Quantify instead. |
 | A-11 | String literal in a spec | `String constants not yet implemented` [src] | Try `-wp-literals`; otherwise copy into a named `static const char[]` and spec that. |
 | A-12 | `\aligned(p,n)` | `\aligned not yet implemented` [v][src]; RTE guards also skipped [v] | Delete it. Alignment becomes a documented, unverified assumption. |
-| A-13 | `\valid_function(f)` | `\valid_function not yet implemented` [v][src] | Use `//@ calls f, g;` at each indirect call site (C-4). Under `-warn-invalid-pointer` (default in `wp.sh`), loading a function pointer from memory also yields `\null == fp \|\| \valid_function(fp)`: `(Degenerated)`, never provable. `wp.sh` lists those goals as `ASSUME` [v]. |
+| A-13 | `\valid_function(f)` | `\valid_function not yet implemented` [v][src] | Use `//@ calls f, g;` at each indirect call site (C-4). The RTE guard itself can be discharged by Eva instead (`-rte -then -eva`, `references/eva-wp.md`). Under `-warn-invalid-pointer` (default in `wp.sh`), loading a function pointer from memory also yields `\null == fp \|\| \valid_function(fp)`: `(Degenerated)`, never provable. `wp.sh` lists those goals as `ASSUME` [v]. |
 | A-14 | `malloc`/`free`, `\fresh`, `\allocable`, `\freeable`, `\dangling` | `Allocation, initialization and danglingness not yet implemented` [v][src]; the manual is explicit that WP cannot work with dynamic allocation [doc] | Caller-allocated `T *buf, size_t n` in the verified core; allocation lives in the unverified shell. |
 | A-15 | `extern T a[];` in `\valid` | `Validity of unsized-array not implemented yet` [src] | Declare a size. `-wp-extern-arrays` invents one — that makes it tier B. |
 | A-16 | C++ `throw`/`try` | `RefUsage: throw/try-catch not implemented` [src] | The verified layer must be exception-free C. |
@@ -93,6 +93,7 @@ The only tier that can mislead you. Every row is detectable by grep; none by the
 | C-9 | Large function, many branches | `Timeout` / `Stepout` | `-wp-split`, `-wp-split-conj`, `-wp-prop`, `-wp-fct-timeout f:t`, then split the C function. |
 | C-10 | Nonlinear arithmetic, wide `\forall` | `Timeout` | Helper lemmas, ghost witnesses, try z3/cvc5, then the ladder in `references/auto-active.md`. |
 | C-11 | Reconstructing a pointer from its difference | goals needing `p == q + (p - q)` fail with the facts apparently all present; asserting the equality leaves the assert unproved [v] | WP does not do this rewrite. Carry a ghost index alongside the cursor so every access is a shift of the base by a known integer (`acsl-spec/references/loops.md` `## Patterns`). When the pointer comes from a call rather than a loop, state the fact in the callee instead (`acsl-spec/references/patterns.md`). |
+| C-12 | Large `const` tables | the default `-wp-init-const` puts every initialiser into every VC that can see the table: one VC dump from a 20k-line parser carried 3354 [v] | `-wp-no-init-const`, then give the proof the table facts it needs as asserts or as a lookup function's postcondition (`acsl-spec/references/parsers.md`); or let Eva prove them (`references/eva-wp.md`). |
 
 ## 5. ACSL features to avoid
 

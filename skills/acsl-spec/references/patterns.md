@@ -85,6 +85,9 @@ ensures \valid(\result);
 The same move gives a comparison function a postcondition carrying the witness index: it
 proves inside the callee, where the witness is known, and is unstatable anywhere else.
 
+Code that does not walk a buffer but *consumes* one, element by element against a length
+(parsers, decoders), has its own contract shapes: `references/parsers.md`.
+
 ## Sortedness
 
 `WeaklyIncreasing{L}(a, m, n)` is `\forall integer i; m <= i < n-1 ==> a[i] <= a[i+1]`, and

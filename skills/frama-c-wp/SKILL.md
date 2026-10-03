@@ -134,5 +134,6 @@ callers prove them. Detail in `references/memory-models.md`.
 | flags, prover setup, cache, session layout | `references/toolchain.md` |
 | the spec needs a fact SMT cannot reach | `references/auto-active.md`, `assets/lemma-function.c` |
 | a warning tempts you to change `-wp-model` | `references/memory-models.md` |
+| Eva then WP instead of WP alone: when, harness, reporting | `references/eva-wp.md`, `assets/eva-harness.c` |
 | the C itself is the obstacle | the `verifiable-c` skill |
 | the annotation is the obstacle | the `acsl-spec` skill |

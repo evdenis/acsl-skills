@@ -47,8 +47,9 @@ representation.
 
 **Ops tables (`struct file_operations` and friends).** Each indirect call needs
 `//@ calls f, g, h;` naming every possible callee, and all of them need compatible contracts.
-This works only when the set is statically known. `\valid_function` is unimplemented, so
-"is this a real function pointer" is never checked — record that as an explicit assumption.
+This works only when the set is statically known. `\valid_function` is unimplemented in WP,
+so WP never proves "this is a real function pointer". Record that as an explicit assumption, or
+have Eva discharge the guard (`frama-c-wp/references/eva-wp.md`).
 
 **Locking.** WP is sequential. It cannot express or check mutual exclusion. Specify the
 function as if the lock is held, state that as a `requires` in prose or via a ghost variable,
@@ -127,6 +128,13 @@ Work outward, and accept partial coverage:
    contract that will never prove.
 4. **Functional specs last**, innermost functions first — a caller cannot be proved before its
    callees have contracts.
+
+When the codebase is large and the goal is RTE-freeness only, there is a second route:
+Eva's abstract interpretation from a harness, with WP proving only what Eva leaves open.
+It needs far fewer annotations, but its guarantee is bounded by the harness, and it is not
+"done" under the `acsl-verify` list. Measured on a 20k-line parser: 100% that way, against
+97.8% for the same contracts under WP alone. When to take it, and how to report it:
+`frama-c-wp/references/eva-wp.md`.
 
 Two cautions specific to legacy work:
 

@@ -138,6 +138,7 @@ and the done criteria; stopping at `wp.sh` exit 0 is not done.
 | defining a predicate, logic function or lemma | `references/logic-defs.md` |
 | `\valid`, `\separated`, `\at`, labels, ghost code | `references/memory-labels.md` |
 | array, sortedness, permutation or pointer-walking idioms | `references/patterns.md` |
+| a parser or decoder over an untrusted, length-prefixed buffer | `references/parsers.md`, `assets/parser.c` |
 | is this builtin supported? | `references/builtins.md` |
 | what WP cannot verify at all | `frama-c-wp/references/limitations.md` |
 | starting points | `assets/contract.h`, `assets/loop.c`, `assets/logic.acsl`, `assets/typedefs.h` |
