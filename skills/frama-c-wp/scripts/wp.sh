@@ -18,7 +18,9 @@
 #               for a codebase whose idioms make them false by construction (kernel byte and
 #               counter idioms -- see verifiable-c/references/hostile-c.md). Frama-C says
 #               nothing when they are off, so the verdict marks the run REDUCED instead.
-#   -x ARGS     extra raw frama-c arguments
+#   -x ARGS     extra raw frama-c arguments. -wp-no-check-memory-model switches off a
+#               default from env.sh, and the memory model's hypotheses then count as
+#               UNSOUND.
 #
 # Exit: 0 all goals proved and no soundness findings; 1 unproved goals; 2 WP aborted;
 #       3 goals proved but soundness findings present -- result is NOT evidence.
@@ -54,6 +56,8 @@ FLAGS=(-pp-annot -no-unicode -wp -wp-model "$MODEL" -wp-split
 export WP_UNSIGNED="$UNSIGNED"
 # shellcheck disable=SC2207
 [ "$RTE" = 1 ] && FLAGS+=($(wp_rte_flags))
+# shellcheck disable=SC2207
+FLAGS+=($(wp_model_flags))
 [ "$SMOKE" = 1 ] && FLAGS+=(-wp-smoke-tests -wp-smoke-timeout "$TIMEOUT")
 for p in ${PROVERS//,/ }; do FLAGS+=(-wp-prover "$p"); done
 [ ${#INCS[@]} -gt 0 ] && FLAGS+=("-cpp-extra-args=${INCS[*]}")
@@ -61,6 +65,13 @@ for p in ${PROVERS//,/ }; do FLAGS+=(-wp-prover "$p"); done
 [ -n "$PROP" ] && FLAGS+=(-wp-prop="$PROP")
 # shellcheck disable=SC2206
 [ -n "$EXTRA" ] && FLAGS+=($EXTRA)
+# What is actually in force: the last occurrence of an option wins, so -x can undo a default.
+MMCHECK=0
+for f in "${FLAGS[@]}"; do
+  case "$f" in
+    -wp-check-memory-model) MMCHECK=1 ;; -wp-no-check-memory-model) MMCHECK=0 ;;
+  esac
+done
 
 frama-c "${FLAGS[@]}" "$@" 2>&1 | tee "$LOG"
 rc=${PIPESTATUS[0]}
@@ -77,7 +88,18 @@ if grep -qE 'User Error|Non-natural loop detected|is \(potentially\) recursive' 
 fi
 
 # Tier B: findings that make a "proved" result untrustworthy.
-B='might be unsound|Missing RTE guards|not yet supported \(skipped\)|interpreted as reads nothing|using unguarded behavior assigns|using complete behaviors assigns|Memory model hypotheses for function|Failed smoke-test'
+MM='Memory model hypotheses for function'
+B="might be unsound|Missing RTE guards|not yet supported \\(skipped\\)|interpreted as reads nothing|using unguarded behavior assigns|using complete behaviors assigns|Failed smoke-test"
+# The memory model (Typed included) assumes separation hypotheses for any function mixing
+# pointer parameters with globals. WP still prints them under -wp-check-memory-model, but
+# there they are goals at every call site -- counted in "Proved goals" -- not assumptions.
+if [ "$MMCHECK" = 1 ]; then
+  n=$(grep -c "$MM" "$LOG")
+  [ "$n" -gt 0 ] && echo "  CHECKED  memory-model hypotheses in $n function(s): goals at each call site;" \
+    && echo "           a function with no caller in this run keeps them as preconditions"
+else
+  B="$B|$MM"
+fi
 UNSOUND=0
 if grep -qE "$B" "$LOG"; then
   grep -hoE "$B" "$LOG" | sort | uniq -c | sed 's/^/  UNSOUND/'

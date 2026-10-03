@@ -70,7 +70,7 @@ The only tier that can mislead you. Every row is detectable by grep; none by the
 | B-9 | `logic int f(...)` instead of `logic integer f(...)` | grep specs for `logic +(int\|unsigned\|long)\b` | unsound | C types carry wraparound into the logic. Always `integer`/`real` in logic signatures [doc]. |
 | B-10 | `admit` clause / `//@ admit lemma` | grep specs for `\badmit\b`; WP exports them as `Axiom` [src] | assumed | Every `admit` is an unproved trust anchor. Keep a register of them. |
 | B-11 | Per-behavior `assigns`, no default `assigns` | `No default assigns clause, using unguarded behavior assigns` / `… using complete behaviors assigns` [src] | imprecise | Per-behavior `assigns` is poorly handled by WP [doc]. Always write one default-behavior `assigns` covering the union. |
-| B-12 | `+ref` / `+caveat` memory model | `Memory model hypotheses for function 'f': …` [src] | assumed | Separation hypotheses are injected free, not proved. Add `-wp-check-memory-model` to turn them into checked clauses. |
+| B-12 | Separation hypotheses of the memory model: plain `Typed` too, not only `+ref`/`+caveat` [doc §3.6] | `Memory model hypotheses for function 'f': … behavior wp_typed: requires \separated(...)` [v] | assumed | Any function mixing pointer parameters with globals it reads gets them: WP assumes, unproved, that e.g. an out-parameter does not point into a global table. Verified: `bump(&g[1])`, which breaks such a hypothesis, proves silently. `-wp-check-memory-model`, on by default in `scripts/wp.sh`, makes every call site carry the hypotheses as goals, and that call fails. WP still prints the warning, so `wp.sh` reports it as `CHECKED` while the check is on. A function no one calls in the run keeps them as preconditions on its external callers. |
 | B-13 | `-wp-weak-int-model` | self-documented "(possibly unsound)" in `-wp-h` | unsound | Never use. |
 | B-14 | `-wp-no-volatile` | fallback `ignore volatile attribute` [src] | unsound | Keep `-wp-volatile` (the default). Volatile I/O belongs in the shell. |
 | B-15 | `-wp-extern-arrays` | invents a size for `extern T a[]` | assumed | Give real sizes instead. |
@@ -120,7 +120,10 @@ Which tier a string puts you in — that is, whether the result can be trusted. 
 | `might be unsound` · `not yet supported (skipped)` · `Missing RTE guards` · `interpreted as reads nothing` · `using unguarded behavior assigns` · `using complete behaviors assigns` · `Memory model hypotheses for function` · `Failed smoke-test` | **B — "proved" is not evidence** |
 | `Missing assigns clause` · `annot:missing-spec` · `Missing 'calls'` · `Unknown callee` · `Cast with incompatible pointers types` · `Timeout` · `Stepout` · `Unsuccess` | C — apply a technique |
 
-That tier-B row is the list `scripts/wp.sh` greps for, and the reason it exits 3.
+That tier-B row is the list `scripts/wp.sh` greps for, and the reason it exits 3. One entry
+is conditional: with `-wp-check-memory-model` (on by default in `wp.sh`), `Memory model
+hypotheses for function` is still printed but the hypotheses are goals, and `wp.sh` reports
+`CHECKED` (B-12).
 
 Two lines appear on **every** run regardless of your code and are not findings by themselves:
 `Skipped RTE guards: unaligned pointers (\aligned not supported)` and

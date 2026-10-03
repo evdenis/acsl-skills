@@ -99,9 +99,12 @@ Each rule states what breaks, with the exact symptom where one was observed.
   default assigns clause, using unguarded behavior assigns`.
 - **P29 — Pure functions declare `assigns \nothing;`** — the strongest frame, and it makes
   callers trivial.
-- **P30 — Stay on the default `-wp-model Typed`.** `+ref`/`+caveat` inject unproved
-  separation hypotheses; if you must, add `-wp-check-memory-model`. `Bytes`/`Region`/`Eva`
-  are experimental and slow.
+- **P30 — Stay on the default `-wp-model Typed`.** Every model, `Typed` included, assumes
+  separation hypotheses when a function mixes pointer parameters with globals it reads
+  (`Memory model hypotheses for function`); `+ref`/`+caveat` add more. `wp.sh`
+  passes `-wp-check-memory-model` by default, so callers prove them
+  (`frama-c-wp/references/limitations.md` B-12). `Bytes`/`Region`/`Eva` are experimental and
+  slow.
 
 ## Specification hygiene
 

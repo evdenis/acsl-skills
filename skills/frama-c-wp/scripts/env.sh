@@ -53,3 +53,8 @@ wp_rte_flags() {
   printf '\n'
 }
 wp_rte_reduced() { [ "${WP_UNSIGNED:-1}" != 1 ]; }
+
+# Memory model: every model, Typed included, assumes separation hypotheses for a function
+# mixing pointer parameters with globals ("Memory model hypotheses for function"). This
+# makes them goals at every call site instead of silent assumptions.
+wp_model_flags() { printf '%s\n' "-wp-check-memory-model"; }

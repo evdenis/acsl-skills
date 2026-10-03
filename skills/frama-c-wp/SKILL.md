@@ -49,6 +49,10 @@ interpreted as reads nothing · using unguarded behavior assigns
 using complete behaviors assigns · Memory model hypotheses for function · Failed smoke-test
 ```
 
+The memory-model string is the conditional one. `wp.sh` passes `-wp-check-memory-model` by
+default, so the hypotheses are goals at every call site: WP still prints the string, and
+`wp.sh` reports it as `CHECKED`. It counts as a finding only when a run turns the check off.
+
 WP also emits two `Skipped RTE guards:` lines on **every** run, for pointer alignment and
 function-pointer validity. They are not findings by themselves — they matter only if the code
 really does unaligned access or calls through a function pointer, and `wp.sh` escalates the
@@ -113,8 +117,10 @@ detected is a silent no-op when you name it, not an error — see `references/to
 
 Default `Typed` is correct for nearly everything. Do not change it to make a warning go away.
 `+cast` was verified **not** to silence the incompatible-pointer warning and **not** to help
-byte punning. `+ref`/`+caveat` inject unproved separation hypotheses — if you use them, add
-`-wp-check-memory-model`. Detail in `references/memory-models.md`.
+byte punning. Every model, `Typed` included, assumes unproved separation hypotheses for a
+function that mixes pointer parameters with globals (`Memory model hypotheses for function`);
+`+ref`/`+caveat` add more. `scripts/wp.sh` passes `-wp-check-memory-model` by default, so
+callers prove them. Detail in `references/memory-models.md`.
 
 ## Reference
 

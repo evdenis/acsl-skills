@@ -79,9 +79,11 @@ and names `${CLAUDE_SKILL_DIR}` for Claude Code, which expands it.
 `wp.sh` exits `3` when every goal proved *but* the run carries a soundness finding, because
 Frama-C's own exit status is `0` even with goals left unproved.
 
-RTE policy lives in one place, `frama-c-wp/scripts/env.sh`. The two unsigned checks are on by
-default; `WP_UNSIGNED=0` (or `wp.sh -U`) drops them for a codebase whose idioms make them
-false by construction, and a reduced run says so in its verdict. See
+Proof policy lives in one place, `frama-c-wp/scripts/env.sh`: `-wp-rte`,
+`-wp-check-memory-model` and the two unsigned checks, all on by default. The memory-model
+check can be turned off through `-x`, and the verdict then says so. `WP_UNSIGNED=0` (or
+`wp.sh -U`) drops the unsigned checks for a codebase whose idioms make them false by
+construction, and a reduced run says so in its verdict. See
 `verifiable-c/references/hostile-c.md`.
 
 ## Self-check

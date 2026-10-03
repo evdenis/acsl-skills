@@ -109,7 +109,7 @@ See the `wp-coq` skill.
 | `Generalized invariant not yet supported (skipped)` | statement-level `invariant` | use `loop invariant` or `assert` |
 | `No definition for 'f' interpreted as reads nothing` | declared-only logic function | give it a body or a `reads` clause |
 | `No default assigns clause, using …` | per-behavior `assigns` only | add a default-behavior `assigns` |
-| `Memory model hypotheses for function 'f'` | `+ref`/`+caveat` model | add `-wp-check-memory-model`, or use plain `Typed` |
+| `Memory model hypotheses for function 'f'` | the memory model, plain `Typed` included, assumes separation (e.g. out-parameter vs a global table) | `wp.sh` checks them by default (`-wp-check-memory-model`) and reports `CHECKED`. As `UNSOUND`, the run turned the check off: remove `-wp-no-check-memory-model`. As a failed `…_wp_typed_requires` goal, a caller really passes aliasing pointers |
 | `Non-natural loop detected` | `goto` back-edge | rewrite as a structured loop — WP skipped the function |
 | `Failed smoke-test` | vacuous spec or dead code | fix the spec, never the smoke test |
 | `... not implemented yet` in an annotation | unsupported ACSL construct | `references/limitations.md` tier A, re-express it |

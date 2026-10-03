@@ -18,7 +18,7 @@ shift $((OPTIND - 1))
 mkdir -p "$SESSION"; LOG="$SESSION/smoke.log"
 
 # shellcheck disable=SC2207
-FLAGS=(-pp-annot -no-unicode -wp $(wp_rte_flags)
+FLAGS=(-pp-annot -no-unicode -wp $(wp_rte_flags) $(wp_model_flags)
        -wp-model Typed -wp-session "$SESSION" -wp-timeout "$TIMEOUT" -wp-par "$PAR"
        -wp-smoke-tests -wp-smoke-timeout "$TIMEOUT"
        -wp-prover alt-ergo -wp-prover cvc5 -wp-prover z3)

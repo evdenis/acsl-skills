@@ -48,7 +48,7 @@ Re-running `why3 config detect` after installing a solver is what registers it.
 ```
 -pp-annot -no-unicode
 -wp -wp-rte -warn-unsigned-overflow -warn-unsigned-downcast
--wp-model Typed
+-wp-model Typed -wp-check-memory-model
 -wp-split
 -wp-timeout 2 -wp-par <cores>
 -wp-prover alt-ergo -wp-prover cvc5 -wp-prover z3
@@ -68,6 +68,11 @@ Why each one is not optional:
   `verifiable-c/references/hostile-c.md`, which owns that carve-out and the way a reduced
   run has to announce itself.
 - `-wp-model Typed` — the default, and the only fully sound general-purpose model.
+- `-wp-check-memory-model` — every model, `Typed` included, assumes separation hypotheses for a
+  function mixing pointer parameters with globals. This makes them goals at every call site
+  (`references/memory-models.md`). The option is marked experimental.
+  `-x -wp-no-check-memory-model` turns it off, and `wp.sh` then reports the hypotheses as a
+  soundness finding again.
 - `-wp-split` — splits conjunctive goals so a failure points at one clause.
 - `-wp-session` — persists the proof cache and any Coq/tactic scripts. Reuse the same dir
   across runs or every iteration re-proves everything.

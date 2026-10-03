@@ -27,12 +27,22 @@ several of the variants trade soundness for reach.
 
 Default is effectively `Typed+var+int+float`.
 
-## The two that can cost you soundness
+## What the models assume
 
-**`+ref` and `+caveat`.** They make more proofs go through by assuming pointers do not alias.
-WP announces this: `Memory model hypotheses for function 'f': ...`. Those hypotheses are
-*assumed*, not proved. If you use them, add `-wp-check-memory-model` so they become checked
-clauses on the callers. `wp.sh` flags this string as a soundness finding.
+**Separation hypotheses, in every model.** Every memory model, plain `Typed` included, relies
+on separation and validity hypotheses it does not prove. Under `Typed` they appear as soon as
+a function mixes pointer parameters with globals it reads: a lookup that writes through `out`
+and reads a global table is proved assuming `\separated(out, &table[0] + (..))`. WP announces
+this: `Memory model hypotheses for function 'f': ...`. Those hypotheses are *assumed*, not
+proved, and a caller that breaks one proves anyway [v].
+
+`-wp-check-memory-model`, which `scripts/wp.sh` passes by default, makes them goals at every
+call site. The option is marked experimental. WP still prints the warning with the option on,
+so `wp.sh` reports `CHECKED` while the option is in force, and a soundness finding when a run
+turns it off (`-x -wp-no-check-memory-model`).
+
+**`+ref` and `+caveat`.** They make more proofs go through by assuming more pointers do not
+alias, which produces more of these hypotheses. The same flag checks them.
 
 **`+cast`.** Relaxes the model's pointer-cast check. It does not silence the diagnostic and,
 verified, does not help the case people reach for it for. Treat pointer punning as
@@ -63,7 +73,7 @@ If a proof needs a non-default model, that is a signal the C should change — s
 
 | Flag | Use |
 |---|---|
-| `-wp-check-memory-model` | turn `+ref`/`+caveat` assumptions into checked obligations |
+| `-wp-check-memory-model` | turn the memory model's separation hypotheses (`Typed` included) into goals at each call site; on by default in `wp.sh` |
 | `-wp-ref-vars v,...` | treat named variables as by-reference |
 | `-wp-unalias-vars v,...` | assert named variables are not aliased |
 | `-wp-volatile` | sound volatile modelling — **on by default, keep it** |

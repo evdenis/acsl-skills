@@ -59,6 +59,10 @@ false (`frama-c-wp/references/limitations.md` B-18).
 Report honestly against this list. If part of the file could not be proved, say which
 functions and why, rather than reporting the rest as success.
 
+`Memory model hypotheses for function` under criterion 4: `wp.sh` makes callers prove them by
+default (`-wp-check-memory-model`) and reports them as `CHECKED`, not as a finding
+(`frama-c-wp/references/limitations.md` B-12).
+
 ## Why the gates exist
 
 A goal count on its own is not evidence. Each of these is verified behaviour:

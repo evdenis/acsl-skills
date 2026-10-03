@@ -37,7 +37,7 @@ shift $((OPTIND - 1))
 mkdir -p "$SESSION"
 
 # shellcheck disable=SC2207
-FLAGS=(-pp-annot -no-unicode -wp $(wp_rte_flags)
+FLAGS=(-pp-annot -no-unicode -wp $(wp_rte_flags) $(wp_model_flags)
        -wp-model Typed -wp-session "$SESSION" -wp-cache "$CACHE"
        -wp-timeout "$TIMEOUT" -wp-par "$PAR" -wp-fct "$FCT")
 [ -n "$PROP" ] && FLAGS+=(-wp-prop="$PROP")
