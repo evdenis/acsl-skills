@@ -47,7 +47,7 @@ Re-running `why3 config detect` after installing a solver is what registers it.
 
 ```
 -pp-annot -no-unicode
--wp -wp-rte -warn-unsigned-overflow -warn-unsigned-downcast
+-wp -wp-rte -warn-invalid-pointer -warn-unsigned-overflow -warn-unsigned-downcast
 -wp-model Typed -wp-check-memory-model
 -wp-split
 -wp-timeout 2 -wp-par <cores>
@@ -67,6 +67,16 @@ Why each one is not optional:
   only supported exception is a codebase whose idioms make them false by construction — see
   `verifiable-c/references/hostile-c.md`, which owns that carve-out and the way a reduced
   run has to announce itself.
+- `-warn-invalid-pointer` — RTE also skips forming an invalid pointer: `base + off` with
+  `base` NULL, a cursor stepped before the start of its array. That is undefined behaviour
+  even if the pointer is never read. Measured [v]: forming `base + off` before the NULL test
+  proves without the flag and fails with it. On a 400-goal string-search library the flag
+  added 23 goals (397 → 420), all proved. One cost has no fix in WP: loading a
+  function pointer from memory yields `\null == fp || \valid_function(fp)`, which WP cannot
+  prove (`references/limitations.md` A-13). `wp.sh` lists those goals as `ASSUME`, the same
+  assumption WP already makes for the call itself. On by default; a codebase that forms
+  out-of-object pointers on purpose drops it with `-x -no-warn-invalid-pointer`, and `wp.sh`
+  prints `REDUCED`.
 - `-wp-model Typed` — the default, and the only fully sound general-purpose model.
 - `-wp-check-memory-model` — every model, `Typed` included, assumes separation hypotheses for a
   function mixing pointer parameters with globals. This makes them goals at every call site

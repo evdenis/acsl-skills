@@ -75,5 +75,7 @@ ghost code can prove `\false`.
 ## Not implemented — do not use
 
 `\aligned`, `\valid_function`, `\fresh`, `\allocable`, `\freeable`, `\dangling`, `\allocation`.
-See `frama-c-wp/references/limitations.md` A-12 to A-14. WP also never generates RTE guards
-for pointer alignment or function-pointer validity, on any run.
+See `frama-c-wp/references/limitations.md` A-12 to A-14. `-wp-rte` skips the RTE guards for
+pointer alignment and for calls through a function pointer. Under `-warn-invalid-pointer`,
+loading a function pointer from memory yields a `\valid_function` goal even with `-wp-rte`,
+which `wp.sh` lists as `ASSUME`.

@@ -44,7 +44,7 @@ counts as done (B-5).
 | A-10 | Set comprehension used as a value | `Concretization for comprehension sets not implemented yet` [src] | Quantify instead. |
 | A-11 | String literal in a spec | `String constants not yet implemented` [src] | Try `-wp-literals`; otherwise copy into a named `static const char[]` and spec that. |
 | A-12 | `\aligned(p,n)` | `\aligned not yet implemented` [v][src]; RTE guards also skipped [v] | Delete it. Alignment becomes a documented, unverified assumption. |
-| A-13 | `\valid_function(f)` | `\valid_function not yet implemented` [v][src] | Use `//@ calls f, g;` at each indirect call site (C-4). |
+| A-13 | `\valid_function(f)` | `\valid_function not yet implemented` [v][src] | Use `//@ calls f, g;` at each indirect call site (C-4). Under `-warn-invalid-pointer` (default in `wp.sh`), loading a function pointer from memory also yields `\null == fp \|\| \valid_function(fp)`: `(Degenerated)`, never provable. `wp.sh` lists those goals as `ASSUME` [v]. |
 | A-14 | `malloc`/`free`, `\fresh`, `\allocable`, `\freeable`, `\dangling` | `Allocation, initialization and danglingness not yet implemented` [v][src]; the manual is explicit that WP cannot work with dynamic allocation [doc] | Caller-allocated `T *buf, size_t n` in the verified core; allocation lives in the unverified shell. |
 | A-15 | `extern T a[];` in `\valid` | `Validity of unsized-array not implemented yet` [src] | Declare a size. `-wp-extern-arrays` invents one — that makes it tier B. |
 | A-16 | C++ `throw`/`try` | `RefUsage: throw/try-catch not implemented` [src] | The verified layer must be exception-free C. |
@@ -128,4 +128,5 @@ hypotheses for function` is still printed but the hypotheses are goals, and `wp.
 Two lines appear on **every** run regardless of your code and are not findings by themselves:
 `Skipped RTE guards: unaligned pointers (\aligned not supported)` and
 `… invalid function pointer calls (\valid_function not supported)`. They matter only if the
-code actually does unaligned access or calls through a function pointer.
+code actually does unaligned access or calls through a function pointer. `wp.sh` adds a third
+of the same kind, `ASSUME n function-pointer value goal(s)` (A-13).

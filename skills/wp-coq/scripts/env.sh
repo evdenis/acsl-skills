@@ -43,12 +43,17 @@ _fc_env() {
 
 _fc_env || exit 2
 
-# RTE policy, in one place because all three wrappers need it. The two unsigned checks are
-# on by default; WP_UNSIGNED=0 drops them for a codebase whose idioms make them false by
-# construction (see verifiable-c/references/hostile-c.md). Frama-C says nothing when they
-# are off, so a caller that honours this must announce the reduction itself.
+# Proof policy, in one place because all three wrappers need it.
+#
+# RTE: -wp-rte, plus kernel checks RTE leaves off by default. -warn-invalid-pointer makes
+# forming an invalid pointer a goal (`base + off` with base NULL, a cursor stepped before the
+# start of its array), which is undefined behaviour even if the pointer is never read. The
+# two unsigned checks are on by default too; WP_UNSIGNED=0 drops them for a codebase whose
+# idioms make them false by construction (see verifiable-c/references/hostile-c.md).
+# Frama-C says nothing when any of these is off, so a caller that honours this must
+# announce the reduction itself.
 wp_rte_flags() {
-  printf '%s' "-wp-rte"
+  printf '%s' "-wp-rte -warn-invalid-pointer"
   [ "${WP_UNSIGNED:-1}" = 1 ] && printf ' %s' "-warn-unsigned-overflow" "-warn-unsigned-downcast"
   printf '\n'
 }

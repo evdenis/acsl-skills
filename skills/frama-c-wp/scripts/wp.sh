@@ -18,9 +18,9 @@
 #               for a codebase whose idioms make them false by construction (kernel byte and
 #               counter idioms -- see verifiable-c/references/hostile-c.md). Frama-C says
 #               nothing when they are off, so the verdict marks the run REDUCED instead.
-#   -x ARGS     extra raw frama-c arguments. -wp-no-check-memory-model switches off a
-#               default from env.sh, and the memory model's hypotheses then count as
-#               UNSOUND.
+#   -x ARGS     extra raw frama-c arguments. Two defaults from env.sh can be switched off
+#               here, and the verdict then says so: -no-warn-invalid-pointer (REDUCED) and
+#               -wp-no-check-memory-model (the memory model's hypotheses become UNSOUND).
 #
 # Exit: 0 all goals proved and no soundness findings; 1 unproved goals; 2 WP aborted;
 #       3 goals proved but soundness findings present -- result is NOT evidence.
@@ -66,10 +66,11 @@ for p in ${PROVERS//,/ }; do FLAGS+=(-wp-prover "$p"); done
 # shellcheck disable=SC2206
 [ -n "$EXTRA" ] && FLAGS+=($EXTRA)
 # What is actually in force: the last occurrence of an option wins, so -x can undo a default.
-MMCHECK=0
+MMCHECK=0; INVPTR=0
 for f in "${FLAGS[@]}"; do
   case "$f" in
     -wp-check-memory-model) MMCHECK=1 ;; -wp-no-check-memory-model) MMCHECK=0 ;;
+    -warn-invalid-pointer)  INVPTR=1  ;; -no-warn-invalid-pointer)  INVPTR=0  ;;
   esac
 done
 
@@ -127,22 +128,41 @@ if [ "$RTE" = 1 ] && wp_rte_reduced; then
   echo "           unsigned wraparound and narrowing are NOT checked in this run"
   echo "           name the idiom that forced it when you report this result"
 fi
+if [ "$RTE" = 1 ] && [ "$INVPTR" = 0 ]; then
+  echo "  REDUCED  -warn-invalid-pointer was OFF"
+  echo "           forming an invalid pointer (NULL + off, before-the-start) is NOT checked"
+fi
+
+# Function-pointer values. Under -warn-invalid-pointer, loading a function pointer from memory
+# (a table entry, a struct field) yields `\null == fp || \valid_function(fp)`. WP does not
+# implement \valid_function, so that goal is Degenerated and can never prove -- the same
+# assumption WP already makes, silently, for the call guard it skips above. Count those goals
+# as assumptions, not as unproved; any other Degenerated goal still counts.
+FPV=$(grep -oE '^\[wp\] \[(Timeout|Unknown|Failed|Stepout)\] [A-Za-z0-9_]+_assert_rte_pointer_value[A-Za-z0-9_]* .*\(Degenerated\)' "$LOG" \
+      | awk '{print $3}' | sort -u | wc -l)
+if [ "$FPV" -gt 0 ]; then
+  echo "  ASSUME $FPV function-pointer value goal(s): \\valid_function is not supported by WP"
+fi
 
 PROVED=$(grep -oE 'Proved goals: +[0-9]+ */ *[0-9]+' "$LOG" | tail -1)
 echo "  ${PROVED:-Proved goals: (none reported)}"
 echo "  report: $REPORT"
 
 if [ "$rc" -ne 0 ]; then echo "  => frama-c exit $rc"; exit 2; fi
-if ! echo "$PROVED" | grep -qE '([0-9]+) */ *\1$'; then
+N=$(echo "$PROVED" | sed -E 's/.*: +([0-9]+) *\/ *([0-9]+)/\1/')
+M=$(echo "$PROVED" | sed -E 's/.*: +([0-9]+) *\/ *([0-9]+)/\2/')
+if [ -z "$PROVED" ] || [ $((N + FPV)) -ne "$M" ]; then
   echo "  => unproved goals remain; see frama-c-wp/references/triage.md"; exit 1
 fi
 if [ "$UNSOUND" = 1 ]; then
   echo "  => all goals proved BUT soundness findings above: this is NOT evidence."
   echo "     Fix them, then re-run. See frama-c-wp/references/limitations.md tier B."; exit 3
 fi
+ALL="all goals proved"
+[ "$FPV" -gt 0 ] && ALL="all goals proved but the $FPV assumed above"
 if [ "$SMOKE" = 1 ]; then
-  echo "  => all goals proved, no soundness findings, smoke tests clean."
+  echo "  => $ALL, no soundness findings, smoke tests clean."
 else
-  echo "  => all goals proved, no soundness findings. Now run wp-smoke.sh."
+  echo "  => $ALL, no soundness findings. Now run wp-smoke.sh."
 fi
 exit 0

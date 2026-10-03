@@ -89,8 +89,9 @@ r = f(x);
 ```
 
 Without it WP assumes the callee may be anything, including this function, and `assigns`
-collapses. With it, 16/18 goals proved. `\valid_function` is **not** implemented, so "is this
-a real function pointer" is never checked — record that as an assumption.
+collapses. With it, 16/18 goals proved. `\valid_function` is **not** implemented in WP, so WP
+never proves "this is a real function pointer". `wp.sh` lists the goals that need it as
+`ASSUME`. Record that as an assumption.
 
 ## Integer bounds
 

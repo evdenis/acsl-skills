@@ -53,6 +53,9 @@ The memory-model string is the conditional one. `wp.sh` passes `-wp-check-memory
 default, so the hypotheses are goals at every call site: WP still prints the string, and
 `wp.sh` reports it as `CHECKED`. It counts as a finding only when a run turns the check off.
 
+`wp.sh` also passes `-warn-invalid-pointer`. Loading a function pointer from memory then yields
+a goal WP cannot prove (`\valid_function`); `wp.sh` lists those as `ASSUME`, not as unproved.
+
 WP also emits two `Skipped RTE guards:` lines on **every** run, for pointer alignment and
 function-pointer validity. They are not findings by themselves — they matter only if the code
 really does unaligned access or calls through a function pointer, and `wp.sh` escalates the

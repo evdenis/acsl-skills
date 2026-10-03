@@ -110,6 +110,8 @@ See the `wp-coq` skill.
 | `No definition for 'f' interpreted as reads nothing` | declared-only logic function | give it a body or a `reads` clause |
 | `No default assigns clause, using …` | per-behavior `assigns` only | add a default-behavior `assigns` |
 | `Memory model hypotheses for function 'f'` | the memory model, plain `Typed` included, assumes separation (e.g. out-parameter vs a global table) | `wp.sh` checks them by default (`-wp-check-memory-model`) and reports `CHECKED`. As `UNSOUND`, the run turned the check off: remove `-wp-no-check-memory-model`. As a failed `…_wp_typed_requires` goal, a caller really passes aliasing pointers |
+| `…_assert_rte_pointer_value` unproved | a pointer is formed outside its object: `base + off` before the NULL test or on an empty window, a cursor before the start (`-warn-invalid-pointer`) | form the pointer only once it is known to be in the object — `verifiable-c/references/style.md` P40 |
+| `…_assert_rte_pointer_value` `(Degenerated)`, listed as `ASSUME` by `wp.sh` | a function pointer loaded from memory; WP cannot express `\valid_function` | nothing to fix in WP; the assumption is recorded. |
 | `Non-natural loop detected` | `goto` back-edge | rewrite as a structured loop — WP skipped the function |
 | `Failed smoke-test` | vacuous spec or dead code | fix the spec, never the smoke test |
 | `... not implemented yet` in an annotation | unsupported ACSL construct | `references/limitations.md` tier A, re-express it |

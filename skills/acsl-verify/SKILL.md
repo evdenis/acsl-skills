@@ -43,9 +43,10 @@ soundness scan of the output. Options and output reading: the `frama-c-wp` skill
 
 All five, or it is not done. This list is the canonical one; other skills point here.
 
-1. 100% of goals proved.
-2. RTE was on — `-wp-rte`, with `-warn-unsigned-overflow -warn-unsigned-downcast` unless the
-   codebase has a documented reason to drop them
+1. 100% of goals proved. Function-pointer value goals, which WP cannot express, are the one
+   exception: `wp.sh` lists them as `ASSUME`.
+2. RTE was on — `-wp-rte -warn-invalid-pointer`, with `-warn-unsigned-overflow
+   -warn-unsigned-downcast` unless the codebase has a documented reason to drop them
    (`verifiable-c/references/hostile-c.md`; `wp.sh -U`, which prints `REDUCED`). `wp.sh` does
    this; never drop a check just to get a green run.
 3. `wp-smoke.sh` reports no vacuity.

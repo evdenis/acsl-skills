@@ -81,6 +81,15 @@ off (verified), so `wp.sh` prints `REDUCED` itself; without that a reduced run i
 indistinguishable from a full one. Do not reach for it anywhere else: outside these idioms a
 downcast goal is a real one.
 
+**Pointers outside their object.** `wp.sh` passes `-warn-invalid-pointer` by default, so a
+pointer formed outside its object is a goal even if it is never dereferenced. That covers a
+cursor stepped before the start of an array (`p = s - 1`, `while (p-- > s)`) and `base + off`
+computed before `base` is tested. Both are undefined behaviour in C, unlike the unsigned
+idioms above, so the fix is to rewrite the loop over a signed index
+(`acsl-spec/references/loops.md`). For code that cannot change, `-x -no-warn-invalid-pointer`
+drops the check, and `wp.sh` prints `REDUCED`. Name the idiom in the report, as for the
+unsigned checks.
+
 **RCU, per-CPU data, memory barriers.** Out of scope entirely.
 
 ## Embedded and bare-metal
