@@ -51,7 +51,8 @@ All five, or it is not done. This list is the canonical one; other skills point 
    this; never drop a check just to get a green run.
 3. `wp-smoke.sh` reports no vacuity.
 4. No tier-B strings in the output (`wp.sh` exits 3 if there are).
-5. Every function carries `terminates`, `exits` and `assigns`.
+5. Every function carries `assigns`, and `terminates`/`exits` wherever the defaults
+   (`\true`/`\false`) do not hold.
 
 A goal count that went **down** after removing a false lemma or invariant is a correct
 outcome, not a regression — those goals were leaning on it. Report the drop and name what was

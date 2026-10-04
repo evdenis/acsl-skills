@@ -9,7 +9,6 @@
 
 /*@ ghost
   /@ requires 0 <= n;
-     terminates \true;
      assigns \nothing;
      ensures  sum(n) >= 0;                  // the lemma being proved
    @/

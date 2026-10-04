@@ -16,8 +16,6 @@ number of bytes consumed) and the same contract skeleton:
 /*@ requires window: buf == \null || \valid_read(buf + (0 .. len - 1));
     requires out:    \valid(tag) && \valid(vlen) && \valid(eaten);
     requires sep:    \separated(tag, vlen, eaten, buf + (0 .. len - 1));
-    terminates \true;
-    exits      \false;
     assigns    *tag, *vlen, *eaten;
     ensures    sign:     \result == 0 || \result == -1;
     ensures    progress: \result == 0 ==> 2 <= *eaten <= len;

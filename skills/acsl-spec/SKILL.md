@@ -14,7 +14,8 @@ runs it.
 1. **Read what the function actually does**, edge cases included: `n == 0`, null pointer,
    overflow at the extremes.
 2. **Frame first** — `requires` for validity and separation, then `assigns`, then
-   `terminates`/`exits`. A wrong frame makes every functional goal fail for the wrong reason.
+   `terminates`/`exits` if the function may not return or may `exit()`. A wrong frame makes
+   every functional goal fail for the wrong reason.
 3. **Then the functional postcondition**, then loop annotations, bounds before properties.
 4. **Then prove it**, through the `frama-c-wp` skill. A specification that has never been run
    is not a specification.
@@ -28,8 +29,6 @@ runs it.
   // Frama-C rejects the whole contract with "unbound logic variable b"
   // requires sep: \separated(a + (0..n-1), b + (0..m-1));
 
-  terminates \true;
-  exits      \false;
   assigns    \nothing;
 
   ensures    result: 0 <= \result <= n;
@@ -74,8 +73,9 @@ without proving it still holds the same elements.
 - **Always write `assigns`.** Omitting it means *everything may change*, not nothing. This
   applies to `extern` declarations and stubs too.
 - **`assigns` goes in the default behavior.** Per-behavior `assigns` is poorly handled by WP.
-- **Always write `terminates` and `exits`.** `terminates \true; exits \false;` for an ordinary
-  function.
+- **Write `terminates`/`exits` only where the defaults do not hold.** A function without them
+  gets `terminates \true; exits \false;`, and WP proves both as if written. Spell out the
+  condition for a function that may not return or may `exit()` (`references/contracts.md`).
 - **Contract and body agree on NULL.** `p == \null || \valid(p)` only if the body tests `p`;
   a pointer the body writes unconditionally gets `requires \valid(p);`
   (`references/contracts.md`).

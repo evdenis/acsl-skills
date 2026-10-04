@@ -18,8 +18,6 @@ typedef uint32_t u32;
   requires out:    \valid(tag) && \valid(vlen) && \valid(eaten);
   requires sep:    \separated(tag, vlen, eaten, buf + (0 .. len - 1));
 
-  terminates \true;
-  exits      \false;
   assigns    *tag, *vlen, *eaten;
 
   ensures    sign:     \result == 0 || \result == -1;
@@ -60,8 +58,6 @@ int parse_tlv(const u8 *buf, u32 len, u8 *tag, u32 *vlen, u32 *eaten)
   requires out:    \valid(count);
   requires sep:    \separated(count, base + (off .. off + len - 1));
 
-  terminates \true;
-  exits      \false;
   assigns    *count;
 
   ensures    sign:  \result == 0 || \result == -1;
@@ -108,8 +104,6 @@ int count_tlvs(const u8 *base, u32 off, u32 len, u32 *count)
  */
 /*@
   requires window: n > 0 ==> \valid_read(v + (0 .. n - 1));
-  terminates \true;
-  exits      \false;
   assigns    \nothing;
   ensures    sign: \result <= 0;
 */
@@ -117,8 +111,6 @@ static int h_int(const u8 *v, u32 n) { return (n == 0 || v[0] >= 0x80) ? -1 : 0;
 
 /*@
   requires window: n > 0 ==> \valid_read(v + (0 .. n - 1));
-  terminates \true;
-  exits      \false;
   assigns    \nothing;
   ensures    sign: \result <= 0;
 */
@@ -131,8 +123,6 @@ static const struct entry table[] = { { 0x02, h_int }, { 0x01, h_bool } };
 #define NUM_ENTRIES (sizeof(table) / sizeof(table[0]))
 
 /*@
-  terminates \true;
-  exits      \false;
   // not \nothing: WP wants the \from of a returned pointer (wp:pedantic-assigns)
   assigns    \result \from tag, table[0 .. NUM_ENTRIES - 1];
   ensures    member: \result != \null ==>
@@ -155,8 +145,6 @@ static const struct entry *find(u8 tag)
 
 /*@
   requires window: n > 0 ==> \valid_read(v + (0 .. n - 1));
-  terminates \true;
-  exits      \false;
   assigns    \nothing;
   ensures    sign: \result <= 0;
 */

@@ -14,7 +14,8 @@ Each rule states what breaks, with the exact symptom where one was observed.
   *Breaks:* `Allocation, initialization and danglingness not yet implemented` — the core
   becomes unprovable in principle.
 - **H2 — Every callee reachable from a verified function has a contract**, `extern`
-  declarations and library stubs included. Minimum `assigns` and `terminates`.
+  declarations and library stubs included. Minimum `assigns`, plus `terminates`/`exits` on a
+  declaration without a body, where the defaults would be silent assumptions.
   *Breaks:* `Missing assigns clause (assigns 'everything' instead)`, then cascading timeouts.
 - **P3 — Functions ≤ ~50 lines, one loop, ≤ ~4 branches.** VC size grows with path count.
   *Breaks:* `Timeout`/`Stepout`, and `-wp-split` stops helping.
@@ -67,8 +68,9 @@ Each rule states what breaks, with the exact symptom where one was observed.
 - **H17 — No indirect call without `//@ calls f, g;` at the call site.** *Breaks:* `Missing
   'calls' for default behavior` + `Unknown callee, considering non-terminating call` +
   assigns-everything. With `calls`, 16/18 goals proved.
-- **H18 — Recursive functions carry `terminates \true; decreases <measure>;`.** Recursion on the
-  entry point does not work at all — use a non-recursive wrapper.
+- **H18 — Recursive functions carry `decreases <measure>;`.** Recursion on the entry point does
+  not work at all — use a non-recursive wrapper. *Breaks:* `Missing decreases clause on
+  recursive function f, call must be unreachable`.
 
 ## Integers and arithmetic
 

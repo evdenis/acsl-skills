@@ -35,11 +35,11 @@ Violate these and WP cannot verify the code, or the result cannot be trusted.
 5. **No dynamic allocation in the core.** `malloc`/`\fresh` are unimplemented. Callers supply
    buffers.
 6. **Every callee has a contract**, including `extern` declarations and stubs. Minimum
-   `assigns` and `terminates`.
+   `assigns`, plus `terminates`/`exits` on a declaration without a body.
 7. **`assigns` on every function and every loop.** Omitting it means everything may change.
 8. **No statement contracts** — silently dropped while goals still "prove". Extract a function.
 9. **Indirect calls need `//@ calls f, g;`** at the call site.
-10. **Recursion needs `terminates` and `decreases`.** Not on the entry point.
+10. **Recursion needs `decreases`.** Not on the entry point.
 11. **Logic signatures use `integer`/`real`, never C `int`.**
 12. **Verify with RTE on** and run `-wp-smoke-tests` before believing anything.
 

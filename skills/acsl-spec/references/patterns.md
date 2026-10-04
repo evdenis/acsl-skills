@@ -134,8 +134,6 @@ The read-only shape is in the `acsl-spec` skill body. The mutator is the one wit
 ```c
 /*@
   requires   valid: \valid(a + (0..n-1));
-  terminates \true;
-  exits      \false;
   assigns    a[0..n-1];
   ensures    sorted:  WeaklyIncreasing(a, n);
   ensures    reorder: MultisetReorder{Pre,Here}(a, n);

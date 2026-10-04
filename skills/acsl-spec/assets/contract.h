@@ -1,5 +1,6 @@
 /* Function contract template. Delete the clauses that do not apply -- but delete them
-   deliberately: an omitted `assigns` means "assigns everything", not "assigns nothing". */
+   deliberately: an omitted `assigns` means "assigns everything", not "assigns nothing".
+   `terminates \true` and `exits \false` are the defaults, so they are left out. */
 
 #ifndef EXAMPLE_H_INCLUDED
 #define EXAMPLE_H_INCLUDED
@@ -14,8 +15,6 @@
   // requires sep: \separated(a + (0..n-1), b + (0..m-1));
   requires   bound: n <= SIZE_TYPE_MAX - 1;
 
-  terminates \true;
-  exits      \false;
   assigns    \nothing;
 
   ensures    result: 0 <= \result <= n;

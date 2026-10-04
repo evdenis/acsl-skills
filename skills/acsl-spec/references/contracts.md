@@ -5,29 +5,37 @@ part that is not obvious: what omission means, what WP enforces, and where `assi
 
 ## Clause order
 
-`requires` · `terminates` · `exits` · `decreases` · `assigns` · `ensures` · `behavior`s ·
+`requires` · `terminates` · `decreases` · `exits` · `assigns` · `ensures` · `behavior`s ·
 `complete`/`disjoint`.
 
 Part of that is **enforced, not conventional**: `terminates` and `decreases` must precede any
-post-condition, `assigns` or `allocates`. Putting `assigns` first is a fatal parse error —
-verified: `wrong order of clause in contract: terminates after post-condition, assigns or
-allocates.` The rest is free, so `terminates \true; assigns \nothing; exits \false;` parses
-as well as the order above. Pick one and keep it.
+post-condition, `assigns` or `allocates`, and `exits` counts as a post-condition. Putting
+`assigns` first is a fatal parse error — verified: `wrong order of clause in contract:
+terminates after post-condition, assigns or allocates.` So is `exits` before `decreases` [v].
+The rest is free, so `terminates n >= 0; assigns \nothing; exits \false;` parses as well as the
+order above. Pick one and keep it.
 
 Contract on the **prototype in the header**, loop annotations in the `.c`. That is how WP
 reads it modularly across a call boundary.
 
 ## What omission means
 
-Omitting a clause is not a neutral act.
+Every omitted clause takes a default. For `terminates` and `exits` the default is what an
+ordinary function wants, so leave them out. For `assigns` it is the worst possible one.
 
 | Clause | If you omit it |
 |---|---|
-| `assigns` | **everything may change.** Not `\nothing`. Callers learn nothing, and every caller goal after the call fails. |
-| `terminates` | callers get `Missing terminates clause on call to f` |
-| `exits` | the function is assumed able to `exit()`; write `exits \false;` for ordinary functions |
-| `decreases` on a recursive function | `Missing decreases clause on recursive function f` — recursion cannot be proved |
-| `requires` | the function must work for *every* input, including null pointers and extreme values |
+| `assigns` | **everything may change.** Not `\nothing`. Callers learn nothing, and every caller goal after the call fails. A body-less prototype instead gets one guessed from its signature, with an `annot:missing-spec` warning [v]. |
+| `terminates` | `\true` (`\false` on a `_Noreturn` function), proved by WP as if written: a loop without `loop variant`, a call that may not return, or recursion without `decreases` fails it [v]. Write `terminates <cond>;` only for a function that may not return. |
+| `exits` | `\false`, proved as if written: a reachable `exit()` fails it [v]. Write `exits <cond>;` only for a function that may exit. |
+| `decreases` on a recursive function | `Missing decreases clause on recursive function f, call must be unreachable` — recursion cannot be proved |
+| `requires` | `\true`: the function must work for *every* input, including null pointers and extreme values |
+
+On a declaration whose body is not in the run (a stub, an `extern`), the default `terminates`
+and `exits` are assumptions, and the kernel says so: `annot:missing-spec ... Neither code nor
+explicit exits and terminates for function f`. Write them on such a declaration. It states the
+assumption, and keeps `annot:missing-spec` for real problems
+(`verifiable-c/references/project-layout.md`).
 
 ## Naming every clause
 
@@ -85,13 +93,15 @@ valid anyway.
 ## Termination and recursion
 
 ```c
-terminates n >= 0;      // conditional; \true for an ordinary function
+terminates n >= 0;      // conditional; omit it for an ordinary function (default \true)
 decreases  n;           // recursive: integer measure, >= 0, strictly decreasing
 decreases  n, k;        // lexicographic
 ```
 
-Recursion works given both — verified, 12/13 goals on a factorial, the miss being a genuine
-overflow. Recursion on the entry point does not work at all; use a non-recursive wrapper.
+Recursion needs only the `decreases`; the default `terminates \true` already asks for it.
+Verified, 12/13 goals on a factorial, the miss being a genuine overflow; writing `terminates
+\true` as well yields the same goals [v]. Recursion on the entry point does not work at all;
+use a non-recursive wrapper.
 
 ## Calls through function pointers
 

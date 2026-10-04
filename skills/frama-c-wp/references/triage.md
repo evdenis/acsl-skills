@@ -100,8 +100,9 @@ See the `wp-coq` skill.
 | `Missing assigns clause (assigns 'everything' instead)` | a callee or loop has no `assigns` | add it — every function and every loop |
 | `Missing RTE guards` | `-wp-rte` not passed | pass it; without it the score is meaningless |
 | `annot:missing-spec <header>:<line>` | callee's contract is in the `.c`, not the header | move it to the header — callers in other units see only the prototype |
+| `annot:missing-spec ... Neither code nor explicit exits and terminates` | a contract without `terminates`/`exits` on a declaration whose body is not in the run | a stub: write `terminates \true; exits \false;` on it. Otherwise add the file with the body to the run |
 | `Missing 'calls' for default behavior` / `Unknown callee` | indirect call with no `//@ calls` | add `//@ calls f, g;` at the call site |
-| `Missing terminates clause on call to f` | callee has no `terminates` | add `terminates \true;` (or the real condition) |
+| `Missing terminates clause on call to f, defaults to \false` | `terminates` generation switched off (`-generated-spec-custom terminates:skip`) | drop the option, or write `terminates` on the callee |
 | `Missing decreases clause on recursive function f` | recursion without a measure | add `decreases <expr>;` |
 | `Cast with incompatible pointers types` | pointer type punning | remove the cast; `assigns` has already degraded |
 | `Accessing union fields with Typed model might be unsound` | union member access | do not spec across members; see `references/limitations.md` B-1 |

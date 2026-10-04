@@ -45,7 +45,6 @@ Verified working, on exactly the lemma that otherwise needs a hand-written Coq s
 
 /*@ ghost
   /@ requires 0 <= n;
-     terminates \true;
      assigns \nothing;
      ensures  sum(n) >= 0;                 // <- this is the lemma
    @/
