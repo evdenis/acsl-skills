@@ -63,6 +63,18 @@ assigns \result \from a[0..n-1];
 - `extern` declarations and library stubs need `assigns` too, or every call to them destroys
   the caller's knowledge.
 
+## Nullable pointers
+
+`requires p == \null || \valid(p);` accepts NULL, so the body must test `p` before every use.
+A body that writes `*p` unconditionally needs `requires \valid(p);`, and a postcondition such
+as `ensures (p == \null) ==> \result < 0;` is then a false promise. The mismatch proves only
+when every caller in scope happens to pass a valid pointer, so it surfaces late, as soon as
+the function is reused (`references/parsers.md` `## Nullability`).
+
+For a range, `buf == \null || \valid_read(buf + (0 .. len - 1))` is equivalent to the longer
+`(len > 0 && buf != \null) ==> \valid_read(...)`: when `len == 0` the range is empty and
+valid anyway.
+
 ## Behaviors
 
 - `assumes` must constrain the **pre-state** only.

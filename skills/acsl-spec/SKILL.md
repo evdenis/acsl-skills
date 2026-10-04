@@ -76,6 +76,9 @@ without proving it still holds the same elements.
 - **`assigns` goes in the default behavior.** Per-behavior `assigns` is poorly handled by WP.
 - **Always write `terminates` and `exits`.** `terminates \true; exits \false;` for an ordinary
   function.
+- **Contract and body agree on NULL.** `p == \null || \valid(p)` only if the body tests `p`;
+  a pointer the body writes unconditionally gets `requires \valid(p);`
+  (`references/contracts.md`).
 - **Logic signatures use `integer`/`real`, never C `int`.** A `logic int f(...)` drags C
   wraparound into the logic and is silently unsound.
 - **No `axiomatic` blocks, no `inductive` predicates.** WP does no consistency checking on
