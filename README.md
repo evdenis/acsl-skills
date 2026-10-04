@@ -106,8 +106,8 @@ after any Frama-C or prover upgrade.
 
 ## Acknowledgements
 
-Two projects taught this skillset most of what it knows, and it would be far thinner without
-them. Thanks to both.
+Three projects taught this skillset most of what it knows, and it would be far thinner without
+them. Thanks to all three.
 
 - **[ACSL by Example](https://github.com/fraunhoferfokus/acsl-by-example)** (Fraunhofer FOKUS)
   — a large body of carefully specified and proved array algorithms. The house style here is
@@ -116,6 +116,9 @@ them. Thanks to both.
 - **[verker](https://github.com/evdenis/verker)** — formally verified Linux kernel library
   functions, and the source of everything here about hostile C: the unsigned RTE carve-out,
   pointer-walking code specified over indices, and the loop-assigns pitfalls.
+- **[x509-parser](https://github.com/ANSSI-FR/x509-parser)** (ANSSI) — an X.509 certificate
+  and CRL parser proved free of runtime errors, and the source of the parser contract shapes
+  and the Eva-then-WP method.
 
 ## License
 
