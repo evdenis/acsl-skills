@@ -53,7 +53,9 @@ Each rule states what breaks, with the exact symptom where one was observed.
   verification).` — a **User Error that aborts WP for the whole function**, and therefore the
   first thing to fix on existing code.
 - **P13 — Forward `goto` to a single cleanup label is fine**; the CFG stays reducible. Two
-  interleaved cleanup labels can still form an irreducible region.
+  interleaved cleanup labels can still form an irreducible region. At scale: a 20k-line parser
+  exits about 170 functions through one `out:` label each (nearly 800 `goto out`), with no
+  cost to WP.
 - **P14 — Early `return` is fine.** WP handles multiple exits natively, including returns from
   inside loops. Single-exit discipline is a MISRA habit, not a WP requirement, and usually
   costs an extra flag variable and an extra invariant.
@@ -116,6 +118,41 @@ Each rule states what breaks, with the exact symptom where one was observed.
 - **P33 — Name every clause.** Enables `-wp-prop` targeting, which is how triage works.
 - **P34 — `\at(...)` wraps a single simple term**; bind indices with `\let` first.
 - **P35 — Prefer `lemma` plus explicit instantiation over deep recursive logic functions.**
+
+## Untrusted input
+
+Rules from parsing length-prefixed input, where every length is attacker-controlled. The
+contracts that go with them are in `acsl-spec/references/parsers.md`.
+
+- **P36 — Compare in subtraction form, after the guard that makes the subtraction safe.**
+  `if (len - used < need)` once `used <= len` is known, never `if (used + need > len)`, which
+  wraps. *Breaks:* an unsigned-overflow goal on the addition that no precondition can
+  discharge.
+- **P37 — Widen before shifting or multiplying.** `((u32)b[0] << 24)`, `(u64)x * (1ULL << 8)`.
+  A byte promotes to `int`, and `b << 24` is a signed overflow for `b >= 0x80`.
+- **P38 — Clamp the input that bounds an accumulator.** `if (n > 4) n = 4;` before a loop that
+  accumulates 7 bits per byte. The loop invariant can then state the bound
+  (`t <= (1 << 7*i) - 1`) instead of fighting an unbounded one.
+- **P39 — Assert each step of an arithmetic ladder.** A chain of shifts and adds that packs
+  fields into one word proves when each intermediate bound is its own assert
+  (`/*@ assert tmp < (1ULL << 14); */`), and stalls as one goal.
+- **P40 — Form a pointer only after testing its base.** `buf = base + off;` *after*
+  `if (base == NULL) return -1;`. With `base == NULL` and `off != 0` the addition is undefined,
+  and so is `base + off` on an empty window, where nothing says `base + off` is inside an
+  object. `wp.sh` checks this by default (`-warn-invalid-pointer`, plain `-wp-rte` does not).
+  Measured [v]: the unguarded order fails its `pointer_value` goal, the guarded order proves. A
+  20k-line parser does this in several functions. The flag also caught
+  `acsl-spec/assets/parser.c` forming `base + off` when `len == 0`.
+- **P41 — Shared handlers take sub-object pointers, not the whole context.** A handler that
+  takes `&ctx->params` rather than `ctx` serves every context type that embeds those params,
+  and its `assigns` names exactly the fields it writes.
+- **P42 — Zero a struct by assigning a value, not with `memset`.** `*ctx = zero_ctx();`, where
+  `zero_ctx` returns a `{ 0 }`-initialised struct by value. `memset` is byte punning (H7). One
+  verified parser records that neither `memset` nor a byte loop could be proved against the
+  `assigns` clause under `Typed`.
+- **P43 — Size tables with a `sizeof` macro, not a `const` count.**
+  `#define N (sizeof(t) / sizeof(t[0]))` is a constant every tool sees. A `const u16 n = ...;` is
+  invisible to WP under `-wp-no-init-const`, so every loop bounded by it loses its bound.
 
 ## Refactoring order for existing code
 

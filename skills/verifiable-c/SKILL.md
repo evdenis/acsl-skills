@@ -97,4 +97,5 @@ loop and the done criteria. Stopping at `frama-c-wp/scripts/wp.sh` exit 0 is not
 | laying out headers, `.acsl` files, the session directory | `references/project-layout.md` |
 | WP aborted and you need to know if it ever can work | `frama-c-wp/references/limitations.md` |
 | the codebase is too large to annotate for WP alone, and RTE-freeness is the goal | `frama-c-wp/references/eva-wp.md` |
+| the code parses untrusted, length-prefixed input | `references/style.md` `## Untrusted input` |
 | writing the annotations | the `acsl-spec` skill |

@@ -90,3 +90,16 @@ Drive proofs from the build system, one target per verified file, with the flag 
 one shared place. Take a per-function timeout override where a single function needs it, and
 keep the `-wp-report-json` output checked in, so a regression shows up as a diff rather than
 as a number someone has to notice.
+
+- **Make the budget deterministic.** Put a `-wp-steps` budget in the build file, a timeout
+  well above it, and a comment saying which is which. Record the Frama-C and prover versions
+  that last proved the tree, in the README or the commit message
+  (`frama-c-wp/references/toolchain.md` `## Determinism`).
+- **Say which configuration was proved.** A proof covers the preprocessor configuration it ran
+  with and no other. Code behind an `#ifdef` that the verification build leaves undefined has
+  never been analysed. When a compile-time switch picks between variants of the same code,
+  strict or permissive, and the proof enables only one, the other is unverified, however much
+  of the shared code proved. Prove each configuration you ship, or name the one you proved.
+- **Analysis entry points live in the tree.** An Eva harness or a stub `main` sits next to the
+  code under `#ifdef __FRAMAC__`, and is reviewed like code
+  (`frama-c-wp/references/eva-wp.md`).
