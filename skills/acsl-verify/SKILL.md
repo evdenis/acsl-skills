@@ -78,6 +78,8 @@ A goal count on its own is not evidence. Each of these is verified behaviour:
 - `requires n > 0 && n < 0;` proves `\result == 42` for a function that returns 0. Only
   `-wp-smoke-tests` catches it.
 - Without `-wp-rte`, no overflow, validity or division goal is ever generated.
+- `int x = 1 / 0;` draws `guaranteed RTE` from the RTE plugin, never becomes a WP goal, and
+  the function reports every goal proved. Smoke tests do not catch it.
 
 WP is otherwise well behaved: an unsupported construct in a *goal* becomes `False`, in a
 *hypothesis* it is dropped. So `not implemented` noise around a proved goal is harmless. Only

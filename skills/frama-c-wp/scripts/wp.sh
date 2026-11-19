@@ -90,7 +90,7 @@ fi
 
 # Tier B: findings that make a "proved" result untrustworthy.
 MM='Memory model hypotheses for function'
-B="might be unsound|Missing RTE guards|not yet supported \\(skipped\\)|interpreted as reads nothing|using unguarded behavior assigns|using complete behaviors assigns|Failed smoke-test"
+B="might be unsound|guaranteed RTE|Missing RTE guards|not yet supported \\(skipped\\)|interpreted as reads nothing|using unguarded behavior assigns|using complete behaviors assigns|Failed smoke-test"
 # The memory model (Typed included) assumes separation hypotheses for any function mixing
 # pointer parameters with globals. WP still prints them under -wp-check-memory-model, but
 # there they are goals at every call site -- counted in "Proved goals" -- not assumptions.

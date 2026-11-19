@@ -45,7 +45,7 @@ WP degrades by polarity: an unsupported construct in a *goal* becomes `False`, i
 **Only the silent tier can lie**, and every entry in it is greppable:
 
 ```
-might be unsound · not yet supported (skipped) · Missing RTE guards
+might be unsound · guaranteed RTE · not yet supported (skipped) · Missing RTE guards
 interpreted as reads nothing · using unguarded behavior assigns
 using complete behaviors assigns · Memory model hypotheses for function · Failed smoke-test
 ```

@@ -78,6 +78,7 @@ The only tier that can mislead you. Every row is detectable by grep; none by the
 | B-17 | Ghost code calling a non-ghost function | Frama-C kernel rejects it [doc] | — | Ghost code calls only ghost functions. |
 | B-18 | An **unproved** `lemma` used as a hypothesis by its siblings | no message; visible only when removing one lemma makes unrelated goals fail [v] | assumed | WP offers every lemma in scope as a hypothesis, discharged or not, so a false one props up its neighbours and a whole group can look proved on its strength. Track which lemmas actually discharge, and read a goal-count drop after removing one as the removal being correct. |
 | B-19 | Bitfield access | `Accessing bitfields with Typed model might be unsound.` — **goals still report proved**. Releases that predate the warning print nothing: grep the sources for `: *[0-9]+ *;` in struct definitions [v] | unsound | The Typed model reads and writes a bitfield as a full-width integer field. Verified: with `struct { int b : 3; }` and `requires 0 <= v <= 7`, `f->b = v;` proves `ensures f->b == v`, and compiled code stores -3 for 5. Keep bitfields out of the verified core: a plain integer field with explicit mask and shift, or an accessor in the shell with a hand-written contract. |
+| B-20 | A run-time error the RTE plugin can decide by itself: `1 / 0`, `1 << 40`, a constant that does not fit its target | `guaranteed RTE: assert division_by_zero: 0 != 0;` — **the alarm never becomes a WP goal and the function reports 4/4 proved**; `-wp-smoke-tests` reports no vacuity either [v] | dropped | The RTE plugin settles the assertion as invalid on the spot and WP counts only what it was asked to prove; the code after it is then proved as unreachable. Fix the C. In a branch that can never run the warning is still printed: delete the branch. |
 
 ## 4. Tier C — supported but expensive or fragile
 
@@ -119,7 +120,7 @@ Which tier a string puts you in — that is, whether the result can be trusted. 
 |---|---|
 | `User Error`, `Non-natural loop`, `is (potentially) recursive` | A — abort, the goal count is meaningless |
 | `not implemented yet`, `not yet implemented`, `Degenerated`, `Stronger` | A/D — rewrite the annotation |
-| `might be unsound` · `not yet supported (skipped)` · `Missing RTE guards` · `interpreted as reads nothing` · `using unguarded behavior assigns` · `using complete behaviors assigns` · `Memory model hypotheses for function` · `Failed smoke-test` | **B — "proved" is not evidence** |
+| `might be unsound` · `guaranteed RTE` · `not yet supported (skipped)` · `Missing RTE guards` · `interpreted as reads nothing` · `using unguarded behavior assigns` · `using complete behaviors assigns` · `Memory model hypotheses for function` · `Failed smoke-test` | **B — "proved" is not evidence** |
 | `Missing assigns clause` · `annot:missing-spec` · `Missing 'calls'` · `Unknown callee` · `Cast with incompatible pointers types` · `Timeout` · `Stepout` · `Unsuccess` | C — apply a technique |
 
 That tier-B row is the list `scripts/wp.sh` greps for, and the reason it exits 3. One entry

@@ -99,6 +99,7 @@ See the `wp-coq` skill.
 |---|---|---|
 | `Missing assigns clause (assigns 'everything' instead)` | a callee or loop has no `assigns` | add it — every function and every loop |
 | `Missing RTE guards` | `-wp-rte` not passed | pass it; without it the score is meaningless |
+| `guaranteed RTE: assert …` | an operation that always fails: constant division by zero, oversized shift, constant that does not fit | fix the C — **WP does not count this alarm and the goals around it still "prove"**; see `references/limitations.md` B-20 |
 | `annot:missing-spec <header>:<line>` | callee's contract is in the `.c`, not the header | move it to the header — callers in other units see only the prototype |
 | `annot:missing-spec ... Neither code nor explicit exits and terminates` | a contract without `terminates`/`exits` on a declaration whose body is not in the run | a stub: write `terminates \true; exits \false;` on it. Otherwise add the file with the body to the run |
 | `Missing 'calls' for default behavior` / `Unknown callee` | indirect call with no `//@ calls` | add `//@ calls f, g;` at the call site |
