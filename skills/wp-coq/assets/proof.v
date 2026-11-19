@@ -12,7 +12,7 @@
 (* ... generated preamble: BuiltIn, memory model, your L_/P_/Q_ definitions ... *)
 
 (* Why3 goal *)
-Theorem wp_goal :
+Theorem wp :
   forall (t:addr -> Numbers.BinNums.Z) (a:addr) (n:Numbers.BinNums.Z),
   is_sint32_chunk t -> (0 <= n)%Z ->
   (0 <= (L_Example t a n))%Z.

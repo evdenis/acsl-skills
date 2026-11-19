@@ -13,6 +13,12 @@ frama-c ... -wp-prover coq -wp-interactive update -wp-session S file.c
 writes `S/interactive/<goal>.v`. The goal id is `lemma_<name>` for an ACSL `lemma`, or
 `typed_<function>_<clause>` for a function goal.
 
+`Unknown prover coq` means Why3 does not see Coq; `frama-c -wp-list-provers` shows what it
+does see. Why3 accepts Coq only when its own Coq library is installed (`why3-coq` in opam,
+`$(why3 --print-libdir)/coq`). A Frama-C installed from the binary bundle embeds a Why3
+without it. With a separate Why3 of the same version that has the library,
+`export WHY3LIB="$(why3 --print-libdir)"` makes the embedded one use it [v].
+
 Modes for `-wp-interactive`:
 
 | Mode | Behaviour |
@@ -33,7 +39,7 @@ Use `update` to create or refresh, `batch` to verify.
 Require Import BuiltIn.
 ...                            <- generated preamble: memory model, your ACSL definitions
 (* Why3 goal *)
-Theorem wp_goal :
+Theorem wp :
   forall (t:addr -> Z) (a:addr) (i:Z), ... .
 (* Why3 intros t a i h1 h2. *)  <- the raw auto-generated names
 Proof.
@@ -43,6 +49,14 @@ Qed.
 
 **Only edit between `Proof.` and `Qed.`.** `-wp-interactive update` rewrites everything above
 and any edit there is destroyed.
+
+The theorem line is generated too, and its name has changed between releases: `wp_goal` in
+older ones, `wp` now. A proof is kept by that name, so after an upgrade `update` leaves
+`Theorem wp` with an empty proof, reports the goal `Unknown`, and parks the old script at the
+end of the file in `(* Unused content named wp_goal … *)` [v]. Nothing is lost. Either rename
+the theorem in the old files before the first run —
+`sed -i 's/^Theorem wp_goal :/Theorem wp :/' S/interactive/*.v` — or move the script back
+from that comment; both re-prove unchanged [v].
 
 The `(* Why3 intros ... *)` comment shows the raw hypothesis names. Re-`intros` with
 meaningful ones instead — `intros K L a i k n. intros kUpper kLower iNN L32 K32.` — which
@@ -87,7 +101,7 @@ keeps this legible.
 ## Typical goal shape
 
 ```coq
-Theorem wp_goal :
+Theorem wp :
   forall (t:addr -> Z) (t1:addr -> Z) (a:addr) (i i1:Z),
   is_sint32_chunk t1 -> is_sint32_chunk t -> is_sint32 i ->
   P_Unchanged_1_ t t1 a 0%Z i1 ->

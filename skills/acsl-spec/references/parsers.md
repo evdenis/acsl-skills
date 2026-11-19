@@ -2,7 +2,7 @@
 
 Code that consumes a length-prefixed byte buffer: ASN.1/DER, TLV, packet headers, file
 formats. The shapes below come from a ~20k-line certificate parser whose RTE-freeness is
-proved on Frama-C 33. Every one of them works with WP alone. `assets/parser.c` uses all of
+proved with WP. Every one of them works with WP alone. `assets/parser.c` uses all of
 them and proves 161/162 under `frama-c-wp/scripts/wp.sh`, smoke-clean [v]. The one goal left
 is a function-pointer value WP cannot express, which `wp.sh` lists as an assumption
 (`## Constant tables and dispatch`).

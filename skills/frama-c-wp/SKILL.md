@@ -7,8 +7,9 @@ allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/wp.sh *) Bash(${CLAUDE_SKILL_DIR
 
 # Running and debugging WP
 
-**Requires** Frama-C 33 with the WP plugin, Why3, and Alt-Ergo (CVC5 and Z3 recommended),
-reachable through opam or on `PATH`, plus bash.
+**Requires** Frama-C with the WP plugin, Why3, and Alt-Ergo (CVC5 and Z3 recommended),
+reachable through opam or on `PATH`, plus bash. `references/toolchain.md` lists the versions
+all of this was verified against.
 
 ## Run it
 

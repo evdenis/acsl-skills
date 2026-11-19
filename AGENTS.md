@@ -20,3 +20,12 @@ tools/check-docs.sh             the consistency check; run it after any edit
 `acsl-verify` is a router and bundles nothing. Every other skill owns its files outright:
 no file is duplicated, except `scripts/env.sh`, which `frama-c-wp` and `wp-coq` both need
 and which must stay byte-identical between them.
+
+## Versions
+
+The skills are written version-neutral. A Frama-C or prover release is named in two places
+only: the table `## Versions this was verified against` in
+`skills/frama-c-wp/references/toolchain.md`, and the "Requirements" paragraph of `README.md`,
+which points at it. Everywhere else, describe the behaviour; where releases differ, say "older
+releases" and "current releases" rather than a number. `tools/check-docs.sh` fails on a
+release name anywhere else, and compares the table with the installed toolchain.

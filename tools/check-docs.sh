@@ -204,6 +204,16 @@ echo "--- toolchain is resolved, not pinned"
 grep -qE 'switch=[0-9]+\.[0-9]+' skills/*/scripts/*.sh && note FAIL "a script pins an opam switch name"
 note ok "env.sh resolves it"
 
+echo "--- a release is named in two places only"
+# toolchain.md holds the verified versions and README.md points at it. Everywhere else the
+# text describes behaviour, so it does not go stale with each Frama-C release.
+pins=$(grep -rnE 'Frama-C v?[0-9]+|WP [0-9]+\.[0-9]|Coq [0-9]+\.[0-9]|Arsenic|Selenium' \
+         README.md AGENTS.md skills --include='*.md' --include='*.sh' --include='*.c' \
+         --include='*.h' --include='*.v' --include='*.acsl' --include='*.yaml' 2>/dev/null \
+       | grep -vE '^(skills/frama-c-wp/references/toolchain\.md|README\.md):')
+if [ -n "$pins" ]; then printf '%s\n' "$pins" | sed 's/^/  FAIL   /'; fail=1
+else note ok "only toolchain.md and README.md"; fi
+
 echo "--- scripts parse"
 for f in skills/*/scripts/*.sh tools/*.sh; do bash -n "$f" || note FAIL "$f"; done
 note ok "all parse"
@@ -252,14 +262,30 @@ else note skip "claude not on PATH"; fi
 if [ "$QUICK" = 0 ]; then
   . skills/frama-c-wp/scripts/env.sh
 
-  echo "--- documented prover versions match the installed ones"
-  for v in $(grep -oE '(Alt-Ergo|CVC5|CVC4|Z3|Coq) [0-9][0-9.]*' \
-             skills/frama-c-wp/references/toolchain.md | sort -u); do
-    frama-c -wp-list-provers 2>/dev/null | grep -qiF "$(echo "$v" | tr -d ' ')" \
-      || frama-c -wp-list-provers 2>/dev/null | grep -qi "$(echo "$v" | cut -d' ' -f1).*$(echo "$v" | cut -d' ' -f2)" \
-      || note FAIL "toolchain.md claims '$v' but -wp-list-provers disagrees"
-  done
-  note ok "versions match"
+  echo "--- documented versions match the installed ones"
+  # Reads the rows of the table under "## Versions this was verified against":
+  # `| Tool | version ... |`. The version is the first word of the second cell.
+  vt=skills/frama-c-wp/references/toolchain.md
+  provers=$(frama-c -wp-list-provers 2>/dev/null)
+  nrows=0; vbad=0
+  while IFS='|' read -r _ tool ver _; do
+    tool=$(printf '%s' "$tool" | sed 's/^ *//; s/ *$//')
+    ver=$(printf '%s' "$ver" | sed 's/^ *//' | cut -d' ' -f1)
+    case "$tool" in ""|Tool|-*) continue ;; esac
+    nrows=$((nrows+1))
+    case "$tool" in
+      Frama-C) have=$(frama-c -version 2>/dev/null | cut -d' ' -f1) ;;
+      Why3)    have=$(why3 --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)+' | head -1) ;;
+      *)       have=$(printf '%s\n' "$provers" | awk -v t="$tool" '$2=="Prover" && $3==t {print $4}' | tr '\n' ' ') ;;
+    esac
+    case " $have " in
+      *" $ver "*) ;;
+      "  ") note FAIL "toolchain.md lists $tool $ver, which is not installed here"; vbad=1 ;;
+      *)    note FAIL "toolchain.md lists $tool $ver, installed: $have"; vbad=1 ;;
+    esac
+  done < <(sed -n '/^## Versions this was verified against/,/^## /p' "$vt" | grep '^|')
+  [ "$nrows" -ge 5 ] || { note FAIL "version table in $vt not found or too short ($nrows rows)"; vbad=1; }
+  [ "$vbad" = 0 ] && note ok "$nrows versions match"
 
   echo "--- templates typecheck (this gap shipped a broken template once)"
   t=$(mktemp -d)

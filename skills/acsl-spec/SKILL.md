@@ -6,7 +6,7 @@ license: MIT
 
 # Writing ACSL specifications
 
-**Requires** Frama-C 33 with the WP plugin to check the annotations; the `frama-c-wp` skill
+**Requires** Frama-C with the WP plugin to check the annotations; the `frama-c-wp` skill
 runs it.
 
 ## Order of work

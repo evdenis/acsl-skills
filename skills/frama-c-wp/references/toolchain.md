@@ -2,8 +2,8 @@
 
 ## Environment preamble (mandatory)
 
-Nothing works without this: `frama-c` lives in an opam switch, and `cvc5` is usually not in
-opam at all. The wrapper scripts apply it for you — use them rather than typing flags by hand.
+Nothing works without this: `frama-c` lives in an opam switch or under the prefix of the
+binary bundle, and `cvc5` is usually in neither. The wrapper scripts apply it for you — use them rather than typing flags by hand.
 To do it in a shell of your own:
 
 ```sh
@@ -17,20 +17,28 @@ To do it in a shell of your own:
 3. otherwise whatever `frama-c` is already on `PATH` — no opam involved.
 
 It then prepends `$FRAMAC_EXTRA_BIN` (default `~/.local/bin`) so a solver installed outside
-opam is visible to Why3. Nothing pins a switch name, so the skillset moves between machines
+opam is visible to Why3. The same variable selects a Frama-C installed from the binary bundle,
+which has no switch to name: `FRAMAC_EXTRA_BIN=<prefix>/frama-c/bin:$HOME/.local/bin`. Nothing pins a switch name, so the skillset moves between machines
 unchanged; if no `frama-c` can be found it fails loudly rather than half-working.
 
 ## Versions this was verified against
 
 | Tool | Version |
 |---|---|
-| Frama-C | 33.0 (Arsenic) |
+| Frama-C | 34.0~beta (Selenium) |
 | Why3 | 1.8.2 |
 | Alt-Ergo | 2.6.3 |
 | CVC4 | 1.8 |
 | CVC5 | 1.3.4 |
-| Z3 | 5.1.0 |
-| Coq | 8.20.1 (plus `why3-coq`, mandatory for `-wp-prover coq`) |
+| Z3 | 5.4.1 |
+| Coq | 9.1.1 (plus `why3-coq`, mandatory for `-wp-prover coq`) |
+
+This table is where the verified release is named. The rest of the skillset describes
+behaviour, and says so where releases differ.
+
+Coq 9 is the Rocq Prover. Why3 1.8.2 detects Coq 8.16 to 8.20 by itself; this one was entered
+in `~/.why3.conf` by hand. The binary bundle of Frama-C embeds a Why3 without the Coq library,
+so Coq proofs need more than the bundle (`wp-coq/references/coq-anatomy.md`).
 
 Confirm the provers are visible before trusting a run:
 

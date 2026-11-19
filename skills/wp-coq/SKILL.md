@@ -7,8 +7,10 @@ allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/coq-iter.sh *)
 
 # Manual Coq proofs for WP goals
 
-**Requires** Frama-C 33 with the WP plugin, Why3, Coq 8.20 and `why3-coq`, reachable through
-opam or on `PATH`, plus bash.
+**Requires** Frama-C with the WP plugin, Why3 with its Coq library (`why3-coq`) and Coq,
+reachable through opam or on `PATH`, plus bash. A Frama-C installed from the binary bundle
+brings a Why3 without that library, and `-wp-prover coq` then stops with `Unknown prover coq`
+(`references/coq-anatomy.md`).
 
 ## Try the cheaper route first
 
@@ -53,7 +55,7 @@ scripts/coq-iter.sh $S/interactive/<goal>.v
 frama-c -pp-annot -wp -wp-prover coq -wp-interactive batch -wp-session $S file.c
 ```
 
-Success looks like `Coq 8.20.1: 1` in the prover summary.
+Success looks like `Coq <version>: 1` in the prover summary.
 
 `update` regenerates the preamble and keeps your proof. `batch` checks without creating
 anything — use it in CI. `edit`/`fix` open an editor and are not usable headlessly.

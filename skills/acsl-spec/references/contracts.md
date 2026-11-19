@@ -8,12 +8,13 @@ part that is not obvious: what omission means, what WP enforces, and where `assi
 `requires` · `terminates` · `decreases` · `exits` · `assigns` · `ensures` · `behavior`s ·
 `complete`/`disjoint`.
 
-Part of that is **enforced, not conventional**: `terminates` and `decreases` must precede any
-post-condition, `assigns` or `allocates`, and `exits` counts as a post-condition. Putting
-`assigns` first is a fatal parse error — verified: `wrong order of clause in contract:
-terminates after post-condition, assigns or allocates.` So is `exits` before `decreases` [v].
-The rest is free, so `terminates n >= 0; assigns \nothing; exits \false;` parses as well as the
-order above. Pick one and keep it.
+Keep to it: this order parses on every release, and how much of it is enforced depends on the
+release. All of them reject a `requires` that follows any other clause — `Wrong order of clause
+in contract: requires after assigns.` [v] Older ones also reject `terminates` or `decreases`
+after `assigns`, `ensures` or `exits`, with the same fatal error; current ones accept those
+anywhere after the `requires` [v]. Inside a `behavior`, `terminates` and `decreases` are
+rejected on every release, and current releases reject a named behavior with no clause at all:
+`Empty named behavior is not allowed.` [v]
 
 Contract on the **prototype in the header**, loop annotations in the `.c`. That is how WP
 reads it modularly across a call boundary.

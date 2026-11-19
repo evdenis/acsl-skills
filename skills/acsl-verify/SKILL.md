@@ -7,7 +7,7 @@ license: MIT
 # Verifying C with Frama-C/WP
 
 **Requires** the `acsl-spec`, `frama-c-wp`, `verifiable-c` and `wp-coq` skills installed
-alongside this one, and Frama-C 33 with the WP plugin.
+alongside this one, and Frama-C with the WP plugin.
 
 ## The loop
 
@@ -74,7 +74,7 @@ A goal count on its own is not evidence. Each of these is verified behaviour:
 
 - A statement contract emits `Statement specifications not yet supported (skipped).` — the
   annotation is discarded and the function then reports **4/4 goals proved**.
-- Union field access warns `might be unsound` and proves anyway.
+- Union and bitfield access warn `might be unsound` and prove anyway.
 - `requires n > 0 && n < 0;` proves `\result == 42` for a function that returns 0. Only
   `-wp-smoke-tests` catches it.
 - Without `-wp-rte`, no overflow, validity or division goal is ever generated.

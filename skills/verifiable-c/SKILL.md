@@ -6,7 +6,7 @@ license: MIT
 
 # Writing C that WP can prove
 
-**Requires** Frama-C 33 with the WP plugin to check the claims here; the `frama-c-wp` skill
+**Requires** Frama-C with the WP plugin to check the claims here; the `frama-c-wp` skill
 runs it.
 
 ## The governing move
@@ -28,8 +28,9 @@ Violate these and WP cannot verify the code, or the result cannot be trusted.
 2. **No pointer casts.** `(char*)`, `void*` round-trips and punning produce `Cast with
    incompatible pointers types`, degrade `assigns` to everything, and time out. Verified under
    `Typed`, `Typed+cast`, `Typed+nocast` and `Bytes` alike.
-3. **No unions.** Use a tagged struct. Union access warns `might be unsound` and **still reports
-   proved** — the most dangerous silent failure available.
+3. **No unions, no bitfields.** Use a tagged struct, and an integer field with explicit masks.
+   Access to either warns `might be unsound` and **still reports proved** — the most dangerous
+   silent failure available.
 4. **Arrays are `T *a, size_type n`** — pointer plus explicit length, never unsized or
    sentinel-terminated.
 5. **No dynamic allocation in the core.** `malloc`/`\fresh` are unimplemented. Callers supply
@@ -59,7 +60,6 @@ Verified, so you can stop guessing:
 
 | Pattern | Result |
 |---|---|
-| Bitfields | 5/5 proved — fine |
 | Recursion with `decreases` | 12/13 — the miss was a genuine overflow |
 | `double` with `\is_finite` | fully proved |
 | Struct by value | mostly proved |

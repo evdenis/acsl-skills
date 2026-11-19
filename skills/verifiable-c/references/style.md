@@ -35,9 +35,10 @@ Each rule states what breaks, with the exact symptom where one was observed.
   `assigns` degrades to everything, then everything times out. Verified: this times out under
   `Typed`, `Typed+cast`, `Typed+nocast` **and** `Bytes` alike, and `+cast` does not even
   silence the warning.
-- **H8 — No unions in verified code.** Use a tagged struct. *Breaks:* `Accessing union fields
-  with Typed model might be unsound.` — and **goals still report proved**. The most dangerous
-  silent failure there is.
+- **H8 — No unions and no bitfields in verified code.** Use a tagged struct; replace a bitfield
+  by an integer field with explicit masks. *Breaks:* `Accessing union fields with Typed model
+  might be unsound.` and `Accessing bitfields with Typed model might be unsound.` — and **goals
+  still report proved**. The most dangerous silent failure there is.
 - **P9 — Prefer flat arrays with index handles over pointer-linked structures.** *Breaks:* a
   linked list with a recursive `valid_list` predicate timed out on all four goals. Model a
   stack as `{data, size, capacity}` over a flat array, never as a chain.

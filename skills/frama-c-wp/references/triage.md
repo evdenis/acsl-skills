@@ -106,6 +106,7 @@ See the `wp-coq` skill.
 | `Missing decreases clause on recursive function f` | recursion without a measure | add `decreases <expr>;` |
 | `Cast with incompatible pointers types` | pointer type punning | remove the cast; `assigns` has already degraded |
 | `Accessing union fields with Typed model might be unsound` | union member access | do not spec across members; see `references/limitations.md` B-1 |
+| `Accessing bitfields with Typed model might be unsound` | bitfield member access | replace the bitfield by an integer field with explicit masks; see `references/limitations.md` B-19 — **goals still "prove"** |
 | `Statement specifications not yet supported (skipped)` | statement contract | extract into a function — **the annotation was dropped and goals still "prove"** |
 | `Generalized invariant not yet supported (skipped)` | statement-level `invariant` | use `loop invariant` or `assert` |
 | `No definition for 'f' interpreted as reads nothing` | declared-only logic function | give it a body or a `reads` clause |

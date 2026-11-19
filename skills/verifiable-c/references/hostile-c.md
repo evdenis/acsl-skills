@@ -11,7 +11,7 @@ constructs below and is not verified — but it becomes small, auditable, and ex
 
 | Pattern | Measured | Verdict |
 |---|---|---|
-| Bitfields (`unsigned a : 1;`) | **5/5 proved** | Fine. Use freely. |
+| Bitfields (`unsigned a : 1;`) | goals prove, with `Accessing bitfields with Typed model might be unsound`; a signed 3-bit field proved to hold 5 | **Unsound.** The model ignores the width. Shell only, or an integer field with explicit masks. |
 | `list_head` doubly-linked splice | **12/13**, one timeout | Workable for a single splice with explicit `assigns` and `\valid` on each touched node. Does not scale to whole-list invariants. |
 | `container_of` / `offsetof` cast | type-checks, but `\result == o` round-trip **times out**; two `Cast with incompatible pointers types` warnings | **Unprovable.** The macro's defining property cannot be established under `Typed`. |
 | `volatile` MMIO register write | 3/4, one timeout, plus `Memory model hypotheses for function` | Keep in the shell. `-wp-volatile` is on by default and must stay on. |
@@ -109,9 +109,11 @@ one expression generates downcast goals at every step.
 **Interrupt handlers.** Same as locking — WP is sequential. Verify the handler body as an
 ordinary function; the concurrency argument is outside the tool.
 
-**Bitfields and bit manipulation.** Bitfields proved cleanly. For bit twiddling, the
-`Wp.bitrange` / `Wp.bittestrange` / `Wp.bitwised` tactics and the matching `-wp-auto`
-strategies exist. Verdict, measured: they close nibble-range and shift equalities and stall on
+**Bitfields and bit manipulation.** Bitfields are not modelled: WP treats the member as a
+full-width integer, so what it proves about one is not what the compiler does
+(`frama-c-wp/references/limitations.md` B-19). Use masks and shifts on an integer field. For
+bit twiddling, the `Wp.bitrange` / `Wp.bittestrange` / `Wp.bitwised` tactics and the matching
+`-wp-auto` strategies exist. Verdict, measured: they close nibble-range and shift equalities and stall on
 anything needing "disjoint bits implies sum" — see `frama-c-wp/references/auto-active.md`
 `## 4. WP tactics`, which carries the measurement and the source-rewrite alternative.
 

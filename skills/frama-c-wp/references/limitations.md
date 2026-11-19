@@ -1,9 +1,9 @@
-# What WP 33.0 cannot verify
+# What WP cannot verify
 
 Read this before writing a contract or believing a proof.
 
-Provenance: **[v]** reproduced against Frama-C 33 · **[src]** read in WP's own OCaml source ·
-**[doc]** the ACSL 1.24 manual or Frama-C's documentation.
+Provenance: **[v]** reproduced on the toolchain listed in `references/toolchain.md` · **[src]**
+read in WP's own OCaml source · **[doc]** the ACSL manual or Frama-C's documentation.
 
 ## 0. The trust model — read this first
 
@@ -45,7 +45,7 @@ counts as done (B-5).
 | A-11 | String literal in a spec | `String constants not yet implemented` [src] | Try `-wp-literals`; otherwise copy into a named `static const char[]` and spec that. |
 | A-12 | `\aligned(p,n)` | `\aligned not yet implemented` [v][src]; RTE guards also skipped [v] | Delete it. Alignment becomes a documented, unverified assumption. |
 | A-13 | `\valid_function(f)` | `\valid_function not yet implemented` [v][src] | Use `//@ calls f, g;` at each indirect call site (C-4). The RTE guard itself can be discharged by Eva instead (`-rte -then -eva`, `references/eva-wp.md`). Under `-warn-invalid-pointer` (default in `wp.sh`), loading a function pointer from memory also yields `\null == fp \|\| \valid_function(fp)`: `(Degenerated)`, never provable. `wp.sh` lists those goals as `ASSUME` [v]. |
-| A-14 | `malloc`/`free`, `\fresh`, `\allocable`, `\freeable`, `\dangling` | `Allocation, initialization and danglingness not yet implemented` [v][src]; the manual is explicit that WP cannot work with dynamic allocation [doc] | Caller-allocated `T *buf, size_t n` in the verified core; allocation lives in the unverified shell. |
+| A-14 | `malloc`/`free`, `\fresh`, `\allocable`, `\freeable`, `\dangling` | `Allocation, initialization and danglingness not yet implemented` [v][src], and on a call to `malloc`/`free` itself `Unsupported allocates/frees clause` [v]; the manual is explicit that WP cannot work with dynamic allocation [doc] | Caller-allocated `T *buf, size_t n` in the verified core; allocation lives in the unverified shell. |
 | A-15 | `extern T a[];` in `\valid` | `Validity of unsized-array not implemented yet` [src] | Declare a size. `-wp-extern-arrays` invents one — that makes it tier B. |
 | A-16 | C++ `throw`/`try` | `RefUsage: throw/try-catch not implemented` [src] | The verified layer must be exception-free C. |
 
@@ -77,6 +77,7 @@ The only tier that can mislead you. Every row is detectable by grep; none by the
 | B-16 | `\at(x[*p], Pre)` | **not greppable — review by hand** | wrong spec | The label distributes into *every* subterm, so `*p` is also taken at `Pre`. Bind first: `\let i = *p; \at(x[i], Pre)` [doc]. See `acsl-spec/references/memory-labels.md`. |
 | B-17 | Ghost code calling a non-ghost function | Frama-C kernel rejects it [doc] | — | Ghost code calls only ghost functions. |
 | B-18 | An **unproved** `lemma` used as a hypothesis by its siblings | no message; visible only when removing one lemma makes unrelated goals fail [v] | assumed | WP offers every lemma in scope as a hypothesis, discharged or not, so a false one props up its neighbours and a whole group can look proved on its strength. Track which lemmas actually discharge, and read a goal-count drop after removing one as the removal being correct. |
+| B-19 | Bitfield access | `Accessing bitfields with Typed model might be unsound.` — **goals still report proved**. Releases that predate the warning print nothing: grep the sources for `: *[0-9]+ *;` in struct definitions [v] | unsound | The Typed model reads and writes a bitfield as a full-width integer field. Verified: with `struct { int b : 3; }` and `requires 0 <= v <= 7`, `f->b = v;` proves `ensures f->b == v`, and compiled code stores -3 for 5. Keep bitfields out of the verified core: a plain integer field with explicit mask and shift, or an accessor in the shell with a hand-written contract. |
 
 ## 4. Tier C — supported but expensive or fragile
 
