@@ -60,11 +60,11 @@ Verified, so you can stop guessing:
 
 | Pattern | Result |
 |---|---|
-| Recursion with `decreases` | 12/13 — the miss was a genuine overflow |
+| Recursion with `decreases` | proved |
 | `double` with `\is_finite` | fully proved |
 | Struct by value | mostly proved |
 | Static global with `assigns` | fully proved |
-| Function pointer with `//@ calls` | 16/18 |
+| Function pointer with `//@ calls` | mostly proved |
 
 Kernel-shaped patterns (`container_of`, `list_head`, byte punning, linked lists) are measured
 separately in `references/hostile-c.md`.

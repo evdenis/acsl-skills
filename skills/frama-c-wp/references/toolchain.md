@@ -78,8 +78,7 @@ Why each one is not optional:
 - `-warn-invalid-pointer` — RTE also skips forming an invalid pointer: `base + off` with
   `base` NULL, a cursor stepped before the start of its array. That is undefined behaviour
   even if the pointer is never read. Measured [v]: forming `base + off` before the NULL test
-  proves without the flag and fails with it. On a 400-goal string-search library the flag
-  added 23 goals (397 → 420), all proved. One cost has no fix in WP: loading a
+  proves without the flag and fails with it. One cost has no fix in WP: loading a
   function pointer from memory yields `\null == fp || \valid_function(fp)`, which WP cannot
   prove (`references/limitations.md` A-13). `wp.sh` lists those goals as `ASSUME`, the same
   assumption WP already makes for the call itself. On by default; a codebase that forms
@@ -98,9 +97,8 @@ Why each one is not optional:
 - `-wp-par` — prover parallelism. `wp.sh` defaults to `nproc`; a hand-tuned lower value
   measurably loses on a many-core machine. But `nproc` counts SMT threads, so at `nproc` the
   physical cores are oversubscribed, and a goal whose only budget is a timeout proves or not
-  depending on machine load. One project raised it to `2 x nproc`, then reverted that after
-  "trivial proofs end up in an unknown state". When results must be reproducible, make
-  `-wp-steps` the budget (`## Determinism`).
+  depending on machine load; going above `nproc` makes that worse. When results must be
+  reproducible, make `-wp-steps` the budget (`## Determinism`).
 
 ## Determinism
 
@@ -109,8 +107,8 @@ For a proof that must give the same answer on every run and every machine:
 
 - **Steps are the budget, the timeout is a backstop.** `-wp-steps N` bounds Alt-Ergo
   deterministically. Keep `-wp-timeout` well above the time `N` steps take on a loaded machine,
-  or the timeout fires first and the result is load-dependent again. A 20k-line parser proves
-  with 500000 steps under a 60 s timeout [v].
+  or the timeout fires first and the result is load-dependent again. 500000 steps under a
+  60 s timeout is a workable starting point.
 - **Steps are per prover.** The number means something different to each solver. Calibrate it
   for Alt-Ergo, and do not read CVC5 or Z3 results from a run that set it for Alt-Ergo.
 - **One proof run at a time.** Two WP runs side by side each assume they have the machine.
@@ -136,16 +134,15 @@ must invalidate the cache; hashing the toolchain version into a stamp file is th
 force that automatically.
 
 **A cache key depends on the analysis context, so populate it the way you will consume it.**
-Measured: a cache built by one 31-file run replayed `strcmp` at 215/236 file-by-file, and at
-236/236 once that file had been proved on its own. Nothing warns you — the misses look exactly
+A cache built by one multi-file run misses goals when replayed file by file, and stops missing
+them once each file has been proved on its own. Nothing warns you — the misses look exactly
 like goals that were never proved.
 
 `offline` is what makes a checkout checkable without provers installed, and it is the only
 mode that proves the committed cache is actually complete. Whether to commit it at all is a
 judgement call `verifiable-c/references/project-layout.md` owns; if you do, prune it first —
 rebuild from the functions you claim as proved and drop every entry that does not record a
-proof. Measured on a mid-size project, pruning cut the cache from 4920 files and 25 MB to
-1933 entries and 11 MB.
+proof.
 
 ## Session directory layout
 

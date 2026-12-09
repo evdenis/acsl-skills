@@ -13,8 +13,8 @@
  *     -rte -then -eva -then -wp -wp-check-memory-model -wp-skip-fct buf_or_null \
  *     -then -report-csv report.csv
  *
- * Measured: EVA leaves 38 alarms, WP proves 92/92, and all 121 properties of the two files
- * end Valid in report.csv. The builtin stubs' rows (FRAMAC_SHARE) are assumed by design.
+ * Expected: WP proves every goal EVA leaves open, and every property of the two files ends
+ * Valid in report.csv. The builtin stubs' rows (FRAMAC_SHARE) are assumed by design.
  */
 #ifdef __FRAMAC__
 #include <stdint.h>

@@ -55,9 +55,7 @@ Each rule states what breaks, with the exact symptom where one was observed.
   verification).` — a **User Error that aborts WP for the whole function**, and therefore the
   first thing to fix on existing code.
 - **P13 — Forward `goto` to a single cleanup label is fine**; the CFG stays reducible. Two
-  interleaved cleanup labels can still form an irreducible region. At scale: a 20k-line parser
-  exits about 170 functions through one `out:` label each (nearly 800 `goto out`), with no
-  cost to WP.
+  interleaved cleanup labels can still form an irreducible region.
 - **P14 — Early `return` is fine.** WP handles multiple exits natively, including returns from
   inside loops. Single-exit discipline is a MISRA habit, not a WP requirement, and usually
   costs an extra flag variable and an extra invariant.
@@ -68,7 +66,7 @@ Each rule states what breaks, with the exact symptom where one was observed.
   specifications not yet supported (skipped).` — silently dropped, goals still "prove".
 - **H17 — No indirect call without `//@ calls f, g;` at the call site.** *Breaks:* `Missing
   'calls' for default behavior` + `Unknown callee, considering non-terminating call` +
-  assigns-everything. With `calls`, 16/18 goals proved.
+  assigns-everything.
 - **H18 — Recursive functions carry `decreases <measure>;`.** Recursion on the entry point does
   not work at all — use a non-recursive wrapper. *Breaks:* `Missing decreases clause on
   recursive function f, call must be unreachable`.
@@ -143,9 +141,7 @@ contracts that go with them are in `acsl-spec/references/parsers.md`.
   `if (base == NULL) return -1;`. With `base == NULL` and `off != 0` the addition is undefined,
   and so is `base + off` on an empty window, where nothing says `base + off` is inside an
   object. `wp.sh` checks this by default (`-warn-invalid-pointer`, plain `-wp-rte` does not).
-  Measured [v]: the unguarded order fails its `pointer_value` goal, the guarded order proves. A
-  20k-line parser does this in several functions. The flag also caught
-  `acsl-spec/assets/parser.c` forming `base + off` when `len == 0`.
+  Measured [v]: the unguarded order fails its `pointer_value` goal, the guarded order proves.
 - **P41 — Shared handlers take sub-object pointers, not the whole context.** A handler that
   takes `&ctx->params` rather than `ctx` serves every context type that embeds those params,
   and its `assigns` names exactly the fields it writes.

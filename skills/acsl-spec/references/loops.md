@@ -123,8 +123,8 @@ buf += 2;
 
 `digits_at` is logically redundant. But WP states a later goal over the entry pointer:
 `buf[8]` becomes `\at(buf, Pre)[10]` once `buf` has moved by 2. `digits_at` matches that term
-directly, where `digits` first makes the solver find `x` with `2 + x == 10`. In a date parser
-this took six call-site preconditions from 5–10 s or a timeout to about 0.1 s each [v]
+directly, where `digits` first makes the solver find `x` with `2 + x == 10`. That turns
+call-site preconditions that were slow or timing out into instant ones [v]
 (`frama-c-wp/references/auto-active.md` §5).
 
 **`loop unroll N`** is read by Eva only, as a precision hint. WP ignores it, so it never

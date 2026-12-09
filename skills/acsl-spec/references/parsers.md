@@ -1,11 +1,9 @@
 # Parsers and decoders over untrusted input
 
 Code that consumes a length-prefixed byte buffer: ASN.1/DER, TLV, packet headers, file
-formats. The shapes below come from a ~20k-line certificate parser whose RTE-freeness is
-proved with WP. Every one of them works with WP alone. `assets/parser.c` uses all of
-them and proves 161/162 under `frama-c-wp/scripts/wp.sh`, smoke-clean [v]. The one goal left
-is a function-pointer value WP cannot express, which `wp.sh` lists as an assumption
-(`## Constant tables and dispatch`).
+formats. Every shape below works with WP alone. `assets/parser.c` uses all of them and proves
+under `frama-c-wp/scripts/wp.sh`, smoke-clean [v], except one function-pointer value goal WP
+cannot express, which `wp.sh` lists as an assumption (`## Constant tables and dispatch`).
 
 ## The cursor contract
 
@@ -131,9 +129,9 @@ The defect to look for first in an existing parser spec:
 - If the body writes `*p` unconditionally, the contract must say `requires \valid(p);`.
 
 The nullable form promises callers that NULL is accepted. WP alone then rejects the write, and
-correctly so. In one verified parser about 20 functions get this wrong and prove only because
-their callers, and the Eva harness, always pass `&local`. One of them goes further and promises
-`ensures (eaten == \null) ==> \result < 0;` on a pointer it never tests, which is false.
+correctly so. Under Eva such a function still proves when every caller, and the harness,
+passes `&local`, so the mismatch goes unnoticed. Worse is a postcondition such as
+`ensures (eaten == \null) ==> \result < 0;` on a pointer the body never tests: it is false.
 
 The mirror case is noise rather than a bug: `ensures (ctx == \null) ==> \result < 0;` under
 `requires \valid(ctx);` is vacuously true. Delete it.
@@ -141,25 +139,24 @@ The mirror case is noise rather than a bug: `ensures (ctx == \null) ==> \result 
 ## What an RTE-only specification does not buy
 
 A contract that only says "no runtime error, `eaten` in bounds" leaves the parser free to parse
-wrongly. One fully proved parser still had:
+wrongly. A full RTE proof does not catch, for instance:
 
 - an always-false character-range check (`c < '0' && c > '9'`);
 - a missing `remain -= n` after one field;
 - a table entry duplicated where a different one was meant;
 - an output field overwritten by a later step.
 
-A static analyser found the first two and a later fix the third; the fourth is still there.
 For every output a client consumes, add at least one functional `ensures`. Example: a `memcmp`
 replacement with no postcondition relating its result to the bytes leaves every caller unable
 to prove that an identifier actually matched. Where the specification stays RTE-only, pair it
-with differential testing: one project re-parses 250 million real inputs before and after a
-change and compares the dumps.
+with differential testing: re-parse a large corpus of real inputs before and after a change and
+compare the dumps.
 
 ## Contract hygiene at scale
 
 - **Factor the repeated preconditions into one predicate.** Restating the same four or five
-  `requires` on dozens of sibling wrappers is where a missing one hides: in one parser, two
-  wrappers write through an output pointer but lack the validity clause every sibling carries.
+  `requires` on dozens of sibling wrappers is where a missing one hides, typically a wrapper
+  that writes through an output pointer without the validity clause its siblings carry.
 - **One spelling per fact.** Do not mix `\result <= 0` with `\result < 0 || \result == 0`,
   or `NULL` with `\null`. The solver matches syntactically
   (`frama-c-wp/references/auto-active.md` §5), and reviewers do too.

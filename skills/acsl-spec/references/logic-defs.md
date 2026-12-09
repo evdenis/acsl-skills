@@ -61,9 +61,9 @@ when you get it wrong.
 **The recursive call must descend.** `Count(a, m, n-1, v)` advances; a definition whose call
 does not — `f(s) = ... : 1 + f(s)` where `f(s + 1)` was meant — asserts `f(s) == 1 + f(s)`,
 i.e. `0 == 1`. It typechecks. Everything stated in terms of it then proves vacuously, and WP
-will discharge `assert \false` from it given a witness. Measured on one such file: 335/346
-goals "proved", 311/346 once the recursion was fixed — 24 goals had been resting on the
-contradiction. Audit every recursive definition in the file at once when you find one.
+will discharge `assert \false` from it given a witness. Fixing it makes the proved count
+drop: those goals were resting on the contradiction. Audit every recursive definition in the
+file at once when you find one.
 
 **The step is load-bearing.** `Count(a, m, n-1, v) + (a[n-1] == v ? 1 : 0)` counts; drop the
 increment from a definition that is supposed to return an *index* and it typechecks cleanly

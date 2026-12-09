@@ -15,16 +15,15 @@ brings a Why3 without that library, and `-wp-prover coq` then stops with `Unknow
 ## Try the cheaper route first
 
 Most goals that "need Coq" do not. A **lemma function** encodes the induction in C and lets
-WP's loop-invariant machinery do it — verified: 20/20 goals proved automatically on exactly
-the property that, written as a plain `lemma`, times out on every SMT prover and needs a
-hand-written Coq script. See `frama-c-wp/references/auto-active.md`.
+WP's loop-invariant machinery do it — verified: it proves automatically a property that,
+written as a plain `lemma`, times out on every SMT prover and needs a hand-written Coq script.
+See `frama-c-wp/references/auto-active.md`.
 
 Before concluding that you need a label-quantified lemma, check whether the contract needs one
 at all. A function that writes to the buffer it reads looks like it requires a two-state frame
 lemma proved by induction; usually it does not. State the postcondition over `\at(x, Pre)` and
 carry a pointwise *untouched* loop invariant, and the frame fact follows from `\separated`
-directly. Eight kernel string functions came off this ladder that way — see
-`acsl-spec/references/patterns.md` `## Pointer-walking code, specified over indices`.
+directly: `acsl-spec/references/patterns.md` `## Pointer-walking code, specified over indices`.
 
 Come here when the goal genuinely needs induction over a recursive definition **and** a lemma
 function cannot express it — typically because the lemma quantifies over ACSL labels, which a

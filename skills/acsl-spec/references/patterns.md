@@ -27,8 +27,8 @@ specification — quantify over pointers, bound the cursor with a range — does
 contact with the Typed model, which reasons in base and offset. Four rules cover most of it.
 
 **Quantify over `integer`, never over pointers.** A contract ranging over `char *` gives the
-solver goals that reduce to pointer-order contradictions — in one measured case literally
-`a < s && s <= a ==> ...`, unprovable because it is contradictory, not because it is hard.
+solver goals that reduce to pointer-order contradictions such as `a < s && s <= a ==> ...`,
+unprovable because they are contradictory, not because they are hard.
 Index from the base instead:
 
 ```c

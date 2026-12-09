@@ -98,9 +98,8 @@ Cheapest first. Do not jump to step 5.
 | 4 | WP tactics, `-wp-auto` / `-wp-tactic` | `frama-c-wp/references/auto-active.md` |
 | 5 | manual Coq proof | the `wp-coq` skill |
 
-Steps 2–3 are the preferred route. A lemma function proved 20/20 goals on exactly the
-property that, written as a plain `lemma`, times out on every SMT prover and needs a
-hand-written Coq script.
+Steps 2–3 are the preferred route. A lemma function proves automatically a property that,
+written as a plain `lemma`, times out on every SMT prover and needs a hand-written Coq script.
 
 ## Routing
 

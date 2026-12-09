@@ -84,10 +84,10 @@ The only tier that can mislead you. Every row is detectable by grep; none by the
 
 | # | Construct | Observed | Technique |
 |---|---|---|---|
-| C-1 | Linked structures with a recursive `predicate` | **all 4 goals timed out** [v], plus `Missing assigns clause` | Flat array + index handles in the verified core. If you must chase pointers: prove unfolding steps as `lemma`s rather than letting SMT unroll, raise the timeout, split into tiny functions. |
+| C-1 | Linked structures with a recursive `predicate` | **every goal timed out** [v], plus `Missing assigns clause` | Flat array + index handles in the verified core. If you must chase pointers: prove unfolding steps as `lemma`s rather than letting SMT unroll, raise the timeout, split into tiny functions. |
 | C-2 | `(char*)int_ptr` byte access | `Cast with incompatible pointers types (source: sint32*) (target: sint8*)` + `assigns` degrades to everything + **timeout under `Typed`, `Typed+cast`, `Typed+nocast` and `Bytes` alike** [v] | Do not byte-pun in verified code. `memcpy` with a hand-written contract, or the shell. `+cast` neither silences the warning nor helps [v]. |
-| C-3 | C recursion | 12/13 proved with `decreases n;` — the miss was a genuine overflow [v] | Always add `decreases`. Without it: `Missing decreases clause on recursive function f, call must be unreachable`. |
-| C-4 | Function pointer call | without `calls`: `Missing 'calls' for default behavior` + `Unknown callee, considering non-terminating call` + assigns-everything. With `//@ calls inc, inc2;`: **16/18 proved** [v] | Put `//@ calls f1, f2;` immediately before every indirect call. [doc] says function pointers are unsupported; `calls` is the working escape hatch. |
+| C-3 | C recursion | proves with `decreases n;` [v] | Always add `decreases`. Without it: `Missing decreases clause on recursive function f, call must be unreachable`. |
+| C-4 | Function pointer call | without `calls`: `Missing 'calls' for default behavior` + `Unknown callee, considering non-terminating call` + assigns-everything. With `//@ calls inc, inc2;`: **mostly proved** [v] | Put `//@ calls f1, f2;` immediately before every indirect call. [doc] says function pointers are unsupported; `calls` is the working escape hatch. |
 | C-5 | Floating point | `double` + `\is_finite` **fully proved** [v] | `requires \is_finite(x)` on inputs, `ensures \is_finite(\result)`. Keep `+float`; `+real` is not C semantics. |
 | C-6 | Struct by value | mostly proved [v] | Fine. For `assigns` over nested aggregates use `-wp-unfold-assigns <n>`. |
 | C-7 | Missing `assigns` anywhere in the call chain | `Missing assigns clause (assigns 'everything' instead)` [v][src] | Every function including `extern` declarations and stubs needs `assigns`. Sound, but proof-killing when omitted. |
@@ -95,7 +95,7 @@ The only tier that can mislead you. Every row is detectable by grep; none by the
 | C-9 | Large function, many branches | `Timeout` / `Stepout` | `-wp-split`, `-wp-split-conj`, `-wp-prop`, `-wp-fct-timeout f:t`, then split the C function. |
 | C-10 | Nonlinear arithmetic, wide `\forall` | `Timeout` | Helper lemmas, ghost witnesses, try z3/cvc5, then the ladder in `references/auto-active.md`. |
 | C-11 | Reconstructing a pointer from its difference | goals needing `p == q + (p - q)` fail with the facts apparently all present; asserting the equality leaves the assert unproved [v] | WP does not do this rewrite. Carry a ghost index alongside the cursor so every access is a shift of the base by a known integer (`acsl-spec/references/loops.md` `## Patterns`). When the pointer comes from a call rather than a loop, state the fact in the callee instead (`acsl-spec/references/patterns.md`). |
-| C-12 | Large `const` tables | the default `-wp-init-const` puts every initialiser into every VC that can see the table: one VC dump from a 20k-line parser carried 3354 [v] | `-wp-no-init-const`, then give the proof the table facts it needs as asserts or as a lookup function's postcondition (`acsl-spec/references/parsers.md`); or let Eva prove them (`references/eva-wp.md`). |
+| C-12 | Large `const` tables | the default `-wp-init-const` puts every initialiser into every VC that can see the table, so one large table swells all of them [v] | `-wp-no-init-const`, then give the proof the table facts it needs as asserts or as a lookup function's postcondition (`acsl-spec/references/parsers.md`); or let Eva prove them (`references/eva-wp.md`). |
 
 ## 5. ACSL features to avoid
 

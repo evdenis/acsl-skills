@@ -12,13 +12,13 @@ constructs below and is not verified — but it becomes small, auditable, and ex
 | Pattern | Measured | Verdict |
 |---|---|---|
 | Bitfields (`unsigned a : 1;`) | goals prove, with `Accessing bitfields with Typed model might be unsound`; a signed 3-bit field proved to hold 5 | **Unsound.** The model ignores the width. Shell only, or an integer field with explicit masks. |
-| `list_head` doubly-linked splice | **12/13**, one timeout | Workable for a single splice with explicit `assigns` and `\valid` on each touched node. Does not scale to whole-list invariants. |
+| `list_head` doubly-linked splice | one goal times out, the rest prove | Workable for a single splice with explicit `assigns` and `\valid` on each touched node. Does not scale to whole-list invariants. |
 | `container_of` / `offsetof` cast | type-checks, but `\result == o` round-trip **times out**; two `Cast with incompatible pointers types` warnings | **Unprovable.** The macro's defining property cannot be established under `Typed`. |
-| `volatile` MMIO register write | 3/4, one timeout, plus `Memory model hypotheses for function` | Keep in the shell. `-wp-volatile` is on by default and must stay on. |
-| Recursive struct + recursive `predicate` | **all 4 goals timed out** | Avoid in the verified core. |
+| `volatile` MMIO register write | one goal times out, plus `Memory model hypotheses for function` | Keep in the shell. `-wp-volatile` is on by default and must stay on. |
+| Recursive struct + recursive `predicate` | **every goal times out** | Avoid in the verified core. |
 | `(char*)` byte punning | times out under `Typed`, `Typed+cast`, `Typed+nocast`, `Bytes` | **Unprovable.** Shell only. |
 | `malloc`/`free`, `\fresh` | `Allocation, initialization and danglingness not yet implemented` | **Unsupported.** Shell only. |
-| Function-pointer ops table | 16/18 with `//@ calls f, g;`; `\valid_function` unimplemented | Workable when the callee set is statically known and small. |
+| Function-pointer ops table | mostly proves with `//@ calls f, g;`; `\valid_function` unimplemented | Workable when the callee set is statically known and small. |
 | `goto` back-edge | `Non-natural loop detected` — **WP aborts the function** | Must be rewritten before anything can be proved. |
 | Inline asm | not analysable | Shell only; give the wrapper a hand-written contract. |
 
@@ -67,9 +67,9 @@ c = (unsigned char) *s++;        /* converting a negative char is the entire poi
 ```
 
 With `-warn-unsigned-overflow` or `-warn-unsigned-downcast` on, RTE asks these functions to
-prove they never do the thing they exist to do. Measured across a kernel string and memory
-library: the two options made **19 goals in 11 functions unprovable by construction**. Turn
-them off for such a codebase, keep `-wp-rte` itself on, and pay the price honestly:
+prove they never do the thing they exist to do, and those goals are unprovable by
+construction. Turn them off for such a codebase, keep `-wp-rte` itself on, and pay the price
+honestly:
 
 - name the idiom in the build file, next to the flags, so the drop is not silent;
 - say so in the report, per function if only some depend on it;
@@ -113,9 +113,9 @@ ordinary function; the concurrency argument is outside the tool.
 full-width integer, so what it proves about one is not what the compiler does
 (`frama-c-wp/references/limitations.md` B-19). Use masks and shifts on an integer field. For
 bit twiddling, the `Wp.bitrange` / `Wp.bittestrange` / `Wp.bitwised` tactics and the matching
-`-wp-auto` strategies exist. Verdict, measured: they close nibble-range and shift equalities and stall on
+`-wp-auto` strategies exist. They close nibble-range and shift equalities and stall on
 anything needing "disjoint bits implies sum" — see `frama-c-wp/references/auto-active.md`
-`## 4. WP tactics`, which carries the measurement and the source-rewrite alternative.
+`## 4. WP tactics`, which has the source-rewrite alternative.
 
 ## Legacy code you cannot restructure
 
@@ -134,8 +134,7 @@ Work outward, and accept partial coverage:
 When the codebase is large and the goal is RTE-freeness only, there is a second route:
 Eva's abstract interpretation from a harness, with WP proving only what Eva leaves open.
 It needs far fewer annotations, but its guarantee is bounded by the harness, and it is not
-"done" under the `acsl-verify` list. Measured on a 20k-line parser: 100% that way, against
-97.8% for the same contracts under WP alone. When to take it, and how to report it:
+"done" under the `acsl-verify` list. When to take it, and how to report it:
 `frama-c-wp/references/eva-wp.md`.
 
 Two cautions specific to legacy work:

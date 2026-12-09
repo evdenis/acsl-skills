@@ -118,7 +118,7 @@ See the `wp-coq` skill.
 | `wp:pedantic-assigns` … `No 'assigns \result \from ...'` | a function returning a pointer has no `\from` for it | `assigns \result \from <inputs>;` instead of `assigns \nothing;` — `acsl-spec/references/parsers.md` |
 | `Non-natural loop detected` | `goto` back-edge | rewrite as a structured loop — WP skipped the function |
 | `Failed smoke-test` | vacuous spec or dead code | fix the spec, never the smoke test |
-| `Failed smoke-test` on `dead_code` in a defensive branch | the branch is redundant: an earlier check or a `requires` already excludes it | delete it, or keep it with a comment naming why. Not a vacuous contract: on a 20k-line parser all 10 smoke failures were of this kind, no `dead_assumes`. A NULL check on a table entry is dead for Eva, which reads the table, but live for WP, which does not |
+| `Failed smoke-test` on `dead_code` in a defensive branch | the branch is redundant: an earlier check or a `requires` already excludes it | delete it, or keep it with a comment naming why. Not a vacuous contract. A NULL check on a table entry is dead for Eva, which reads the table, but live for WP, which does not |
 | `... not implemented yet` in an annotation | unsupported ACSL construct | `references/limitations.md` tier A, re-express it |
 
 ## Do not do these

@@ -68,7 +68,7 @@ int use(int k)
 }
 ```
 
-Result: **20/20 goals proved automatically.** The same statement written as
+Result: **every goal proves automatically.** The same statement written as
 `lemma sum_pos: \forall integer n; n >= 0 ==> sum(n) >= 0;` times out on every SMT prover and
 needs a hand-written Coq induction.
 
@@ -131,9 +131,9 @@ frama-c ... -wp-prover alt-ergo,tip -wp-script init -wp-session S file.c
 Scripts persist as `S/script/<goal>.json` and replay with `-wp-prover script`. Treat this tier
 as optional: it is entirely reasonable to go from lemmas straight to Coq and never write one.
 
-Measured on bit-level goals: the bit strategies do close nibble-range and shift-equality
-obligations, but `(hi << 4) | lo == hi * 16 + lo` — disjoint bits implies sum — stalls at
-`wp:bitwised` Qed 3/6 even with both operands proved below 16. When a tactic script is the
+On bit-level goals the bit strategies do close nibble-range and shift-equality obligations,
+but `(hi << 4) | lo == hi * 16 + lo` — disjoint bits implies sum — stalls under
+`wp:bitwised` even with both operands proved below 16. When a tactic script is the
 only thing holding a proof up, rewriting the expression in the source and marking the change
 is often the more honest answer: it is a change to the code under verification and should be
 read as one.
@@ -149,8 +149,8 @@ read as one.
   goal term matches its pattern. A digit-check invariant over the advanced pointer,
   `\forall x; ... ==> '0' <= buf[x] <= '9'` with `buf == \at(buf, Pre) + 2`, does not fire on
   a later call's precondition about `\at(buf, Pre)[10]` without solving `2 + x == 10`. Stating
-  the same fact over `\at(buf, Pre)[x]` took those goals from 5–10 s or a timeout, on every
-  prover, to about 0.1 s each [v] (`acsl-spec/references/loops.md` `## Patterns`).
+  the same fact over `\at(buf, Pre)[x]` turns those goals from slow or timing out, on every
+  prover, into instant ones [v] (`acsl-spec/references/loops.md` `## Patterns`).
 - **State the fact in the callee, not the caller.** A caller holding only a pointer difference
   cannot rebuild the pointer (`references/limitations.md` C-11); inside the callee a ghost
   index still exists — `acsl-spec/references/patterns.md`.

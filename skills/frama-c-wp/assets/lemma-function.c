@@ -2,7 +2,7 @@
    The contract IS the lemma. The body IS the proof: WP's loop-invariant machinery
    is an induction principle, which SMT solvers do not have.
 
-   Verified: this shape proves 20/20 goals on a property that, written as a plain
+   Verified: this shape proves automatically a property that, written as a plain
    `lemma`, times out on every SMT prover and needs a hand-written Coq script. */
 
 /*@ logic integer sum(integer n) = n <= 0 ? 0 : n + sum(n-1); */

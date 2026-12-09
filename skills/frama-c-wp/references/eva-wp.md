@@ -41,8 +41,8 @@ where writing WP-grade contracts for every function is not affordable. Choose WP
 libraries whose callers you do not control, for functional correctness, and for new code.
 
 The two do not substitute for each other in either direction. On `acsl-spec/assets/parser.c`,
-whose contracts are written for WP, Eva alone leaves 38 alarms: loop invariants, postconditions
-and the unsigned subtractions they protect. WP closes all of them (92/92) [v]. The other way
+whose contracts are written for WP, Eva alone leaves alarms on loop invariants, postconditions
+and the unsigned subtractions they protect, and WP closes all of them [v]. The other way
 round, Eva proves the one goal WP alone must assume there: the `\valid_function` of the
 function pointer loaded in `dispatch`.
 
