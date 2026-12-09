@@ -15,8 +15,8 @@
 #   -S          also run smoke tests in this pass (one invocation instead of two)
 #   -R          disable -wp-rte     (only to isolate a functional goal; never to finish)
 #   -U          keep -wp-rte but drop -warn-unsigned-overflow / -warn-unsigned-downcast,
-#               for a codebase whose idioms make them false by construction (kernel byte and
-#               counter idioms -- see verifiable-c/references/hostile-c.md). Frama-C says
+#               for a codebase whose idioms make them false by construction (the byte and
+#               counter idioms of string code -- see verifiable-c/references/hostile-c.md). Frama-C says
 #               nothing when they are off, so the verdict marks the run REDUCED instead.
 #   -x ARGS     extra raw frama-c arguments. Two defaults from env.sh can be switched off
 #               here, and the verdict then says so: -no-warn-invalid-pointer (REDUCED) and

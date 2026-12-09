@@ -22,11 +22,14 @@ constructs below and is not verified — but it becomes small, auditable, and ex
 | `goto` back-edge | `Non-natural loop detected` — **WP aborts the function** | Must be rewritten before anything can be proved. |
 | Inline asm | not analysable | Shell only; give the wrapper a hand-written contract. |
 
-## Linux kernel specifics
+## Systems-C idioms
 
-**`container_of`.** Its whole point is a pointer cast that `Typed` cannot follow. Do not try to
-verify code that navigates by `container_of`. Instead, give the verified function the typed
-pointer directly:
+These run through kernels, libc and most other low-level C. The names below are Linux's; the
+advice holds for every equivalent.
+
+**`container_of` and its equivalents.** Recovering a struct from a pointer to one of its
+members is a pointer cast that `Typed` cannot follow. Do not try to verify code that navigates
+that way. Instead, give the verified function the typed pointer directly:
 
 ```c
 /* shell */                          /* verified core */
@@ -39,26 +42,27 @@ void handler(struct list_head *e) {  /*@ requires \valid(o); assigns o->a;
 
 The cast stays in one unverified line; everything after it is provable.
 
-**`list_head` chains.** A single insertion or removal proves if you spell out `assigns` for
-every node touched and require `\valid` on each. A property over the *whole* list needs a
-recursive predicate, which times out. If you need whole-list properties, model the list as a
-flat array with index handles in the verified core and keep the chain as the shell's
-representation.
+**Intrusive lists (`list_head`, BSD `queue.h`).** A single insertion or removal proves if you
+spell out `assigns` for every node touched and require `\valid` on each. A property over the
+*whole* list needs a recursive predicate, which times out. If you need whole-list properties,
+model the list as a flat array with index handles in the verified core and keep the chain as
+the shell's representation.
 
-**Ops tables (`struct file_operations` and friends).** Each indirect call needs
-`//@ calls f, g, h;` naming every possible callee, and all of them need compatible contracts.
-This works only when the set is statically known. `\valid_function` is unimplemented in WP,
+**Ops tables (structs of function pointers, such as `struct file_operations`).** Each
+indirect call needs `//@ calls f, g, h;` naming every possible callee, and all of them need
+compatible contracts. This works only when the set is statically known. `\valid_function` is unimplemented in WP,
 so WP never proves "this is a real function pointer". Record that as an explicit assumption, or
 have Eva discharge the guard (`frama-c-wp/references/eva-wp.md`).
 
-**Locking.** WP is sequential. It cannot express or check mutual exclusion. Specify the
-function as if the lock is held, state that as a `requires` in prose or via a ghost variable,
-and treat the locking discipline as out of scope.
+**Locking and other concurrency.** WP is sequential. It cannot express or check mutual
+exclusion, memory ordering, RCU or per-CPU data. Specify the function as if the lock is held,
+state that as a `requires` in prose or via a ghost variable, and treat the concurrency
+discipline as out of scope.
 
 **Byte and counter idioms, and the two unsigned RTE checks.** This is the one place the
 standing rule (`references/style.md` H19, `frama-c-wp/references/limitations.md` B-4) is
-wrong for kernel code. Two idioms are everywhere in kernel string handling, and both rely on
-unsigned wraparound, which is defined behaviour in C:
+wrong. Two idioms run through string and memory routines, in kernels and libc alike, and both
+rely on unsigned wraparound, which is defined behaviour in C:
 
 ```c
 while (count--)                  /* RTE asserts 0 <= count - 1 before the decrement, */
@@ -90,8 +94,6 @@ idioms above, so the fix is to rewrite the loop over a signed index
 (`acsl-spec/references/loops.md`). For code that cannot change, `-x -no-warn-invalid-pointer`
 drops the check, and `wp.sh` prints `REDUCED`. Name the idiom in the report, as for the
 unsigned checks.
-
-**RCU, per-CPU data, memory barriers.** Out of scope entirely.
 
 ## Embedded and bare-metal
 

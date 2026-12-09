@@ -66,8 +66,8 @@ Verified, so you can stop guessing:
 | Static global with `assigns` | fully proved |
 | Function pointer with `//@ calls` | mostly proved |
 
-Kernel-shaped patterns (`container_of`, `list_head`, byte punning, linked lists) are measured
-separately in `references/hostile-c.md`.
+Systems-C patterns (`container_of`, intrusive lists such as `list_head`, byte punning, linked
+lists) are measured separately in `references/hostile-c.md`.
 
 ## Refactoring order
 
@@ -93,7 +93,7 @@ loop and the done criteria. Stopping at `frama-c-wp/scripts/wp.sh` exit 0 is not
 | Need | Read |
 |---|---|
 | a rule's rationale, or the symptom you are staring at | `references/style.md` |
-| the code is kernel, embedded or legacy you cannot restructure | `references/hostile-c.md` |
+| the code is systems C (kernel, libc, embedded) or legacy you cannot restructure | `references/hostile-c.md` |
 | laying out headers, `.acsl` files, the session directory | `references/project-layout.md` |
 | WP aborted and you need to know if it ever can work | `frama-c-wp/references/limitations.md` |
 | the codebase is too large to annotate for WP alone, and RTE-freeness is the goal | `frama-c-wp/references/eva-wp.md` |
