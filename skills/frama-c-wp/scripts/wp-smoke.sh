@@ -20,8 +20,8 @@ mkdir -p "$SESSION"; LOG="$SESSION/smoke.log"
 # shellcheck disable=SC2207
 FLAGS=(-pp-annot -no-unicode -wp $(wp_rte_flags) $(wp_model_flags)
        -wp-model Typed -wp-session "$SESSION" -wp-timeout "$TIMEOUT" -wp-par "$PAR"
-       -wp-smoke-tests -wp-smoke-timeout "$TIMEOUT"
-       -wp-prover alt-ergo -wp-prover cvc5 -wp-prover z3)
+       -wp-smoke-tests -wp-smoke-timeout "$TIMEOUT")
+P=$(wp_default_provers); for p in ${P//,/ }; do FLAGS+=(-wp-prover "$p"); done
 [ ${#INCS[@]} -gt 0 ] && FLAGS+=("-cpp-extra-args=${INCS[*]}")
 # shellcheck disable=SC2206
 [ -n "$EXTRA" ] && FLAGS+=($EXTRA)
@@ -31,6 +31,7 @@ rc=${PIPESTATUS[0]}
 
 echo
 echo "--- wp-smoke.sh verdict ---------------------------------------"
+M=$(wp_missing_provers); [ -n "$M" ] && echo "  NOTE   not on PATH, so not run: $M"
 if grep -qE 'User Error' "$LOG"; then echo "  => WP error, smoke result meaningless"; exit 2; fi
 if grep -qE 'Failed smoke-test|Unsuccess.*smoke' "$LOG"; then
   grep -hE 'Failed smoke-test|Unsuccess.*smoke' "$LOG" | sed 's/^/  VACUOUS /' | sort -u

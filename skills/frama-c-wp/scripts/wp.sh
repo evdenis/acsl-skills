@@ -9,7 +9,7 @@
 #   -f FN       restrict to function FN
 #   -p PROP     restrict to clause named PROP
 #   -m MODEL    memory model        (default: Typed)
-#   -P LIST     provers, comma-sep  (default: alt-ergo,cvc5,z3)
+#   -P LIST     provers, comma-sep  (default: alt-ergo,cvc5,z3, less any not on PATH)
 #   -C MODE     cache mode          (default: update)
 #   -I DIR      add an include dir for annotations (repeatable)
 #   -S          also run smoke tests in this pass (one invocation instead of two)
@@ -28,7 +28,7 @@
 set -uo pipefail
 
 SESSION=./.wp-session; TIMEOUT=2; PAR=$(nproc 2>/dev/null || echo 4); FCT=""; PROP=""; MODEL="Typed"
-PROVERS="alt-ergo,cvc5,z3"; CACHE="update"; RTE=1; UNSIGNED=1; SMOKE=0; EXTRA=""; INCS=()
+PROVERS=""; CACHE="update"; RTE=1; UNSIGNED=1; SMOKE=0; EXTRA=""; INCS=()
 
 while getopts "s:t:j:f:p:m:P:C:I:RUSx:h" o; do
   case "$o" in
@@ -45,6 +45,8 @@ shift $((OPTIND - 1))
 [ $# -ge 1 ] || { echo "wp.sh: no input file" >&2; exit 2; }
 
 . "$(dirname "$0")/env.sh"
+MISSING=""
+[ -n "$PROVERS" ] || { PROVERS=$(wp_default_provers); MISSING=$(wp_missing_provers); }
 
 mkdir -p "$SESSION"
 REPORT="$SESSION/report.json"
@@ -79,6 +81,14 @@ rc=${PIPESTATUS[0]}
 
 echo
 echo "--- wp.sh verdict ---------------------------------------------"
+
+# A prover WP cannot find is a toolchain problem, not a property of the C.
+if grep -q 'Unknown prover' "$LOG"; then
+  grep -hoE 'Unknown prover [^ ]+' "$LOG" | sort -u | sed 's/^/  ABORT  /'
+  echo "  => WP cannot find that prover: check frama-c -wp-list-provers, or name others with -P."
+  echo "     How WP finds provers: frama-c-wp/references/toolchain.md"
+  exit 2
+fi
 
 # Tier A: WP refused to analyse. No goal count from this run is meaningful.
 if grep -qE 'User Error|Non-natural loop detected|is \(potentially\) recursive' "$LOG"; then
@@ -138,11 +148,13 @@ fi
 # implement \valid_function, so that goal is Degenerated and can never prove -- the same
 # assumption WP already makes, silently, for the call guard it skips above. Count those goals
 # as assumptions, not as unproved; any other Degenerated goal still counts.
-FPV=$(grep -oE '^\[wp\] \[(Timeout|Unknown|Failed|Stepout)\] [A-Za-z0-9_]+_assert_rte_pointer_value[A-Za-z0-9_]* .*\(Degenerated\)' "$LOG" \
+FPV=$(grep -oE '^\[wp\] \[(Timeout|Unknown|Failed|Stepout)\] [A-Za-z0-9_]+_assert_rte_pointer_value[A-Za-z0-9_]* .*\(Degenerated(, [0-9]+ warnings?)?\)' "$LOG" \
       | awk '{print $3}' | sort -u | wc -l)
 if [ "$FPV" -gt 0 ]; then
   echo "  ASSUME $FPV function-pointer value goal(s): \\valid_function is not supported by WP"
 fi
+
+[ -n "$MISSING" ] && echo "  NOTE   not on PATH, so not run: $MISSING (provers used: $PROVERS)"
 
 PROVED=$(grep -oE 'Proved goals: +[0-9]+ */ *[0-9]+' "$LOG" | tail -1)
 echo "  ${PROVED:-Proved goals: (none reported)}"

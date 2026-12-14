@@ -63,3 +63,18 @@ wp_rte_reduced() { [ "${WP_UNSIGNED:-1}" != 1 ]; }
 # mixing pointer parameters with globals ("Memory model hypotheses for function"). This
 # makes them goals at every call site instead of silent assumptions.
 wp_model_flags() { printf '%s\n' "-wp-check-memory-model"; }
+
+# Provers. The wrappers default to Alt-Ergo, CVC5 and Z3, but only Alt-Ergo is required:
+# WP stops with "Unknown prover cvc5" when it cannot find a prover it is asked for, so the
+# default leaves out the ones that are not on PATH, and wp_missing_provers names them.
+# Alt-Ergo always stays, so a toolchain without it still fails loudly.
+wp_default_provers() {
+  local p out=alt-ergo
+  for p in cvc5 z3; do command -v "$p" >/dev/null 2>&1 && out="$out,$p"; done
+  printf '%s\n' "$out"
+}
+wp_missing_provers() {
+  local p out=""
+  for p in cvc5 z3; do command -v "$p" >/dev/null 2>&1 || out="$out${out:+ }$p"; done
+  printf '%s\n' "$out"
+}

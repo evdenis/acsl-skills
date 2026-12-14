@@ -8,7 +8,7 @@
 #   -p NAME   clause name to isolate         (recommended; else all goals of FN)
 #   -t SECS   timeout                        (default: 20 -- higher than a batch run)
 #   -r        raw VC: adds -wp-print -wp-no-qed so you see it unsimplified
-#   -P LIST   provers                        (default: alt-ergo,cvc5,z3)
+#   -P LIST   provers                        (default: alt-ergo,cvc5,z3, less any not on PATH)
 #   -j N      parallel provers                (default: all cores)
 #   -x ARGS   extra raw frama-c arguments -- pass the same kernel and WP flags the failing
 #             run used (-machdep, -wp-no-init-const, ...), or the goal you dump is a different goal
@@ -21,7 +21,7 @@
 # have supplied it is too weak. That is the fix -- not a longer timeout.
 
 set -uo pipefail
-SESSION=./.wp-session; TIMEOUT=20; FCT=""; PROP=""; RAW=0; PROVERS="alt-ergo,cvc5,z3"
+SESSION=./.wp-session; TIMEOUT=20; FCT=""; PROP=""; RAW=0; PROVERS=""
 PAR=$(nproc 2>/dev/null || echo 4); CACHE="none"; EXTRA=""; INCS=()
 while getopts "f:p:s:t:I:P:j:C:x:rh" o; do
   case "$o" in f) FCT="$OPTARG";; p) PROP="$OPTARG";; s) SESSION="$OPTARG";;
@@ -34,6 +34,7 @@ shift $((OPTIND - 1))
 [ $# -ge 1 ]  || { echo "wp-goal.sh: no input file" >&2; exit 2; }
 
 . "$(dirname "$0")/env.sh"
+[ -n "$PROVERS" ] || PROVERS=$(wp_default_provers)
 mkdir -p "$SESSION"
 
 # shellcheck disable=SC2207
