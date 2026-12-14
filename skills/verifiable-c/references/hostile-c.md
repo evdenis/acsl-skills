@@ -16,7 +16,7 @@ constructs below and is not verified — but it becomes small, auditable, and ex
 | `container_of` / `offsetof` cast | type-checks, but `\result == o` round-trip **times out**; two `Cast with incompatible pointers types` warnings | **Unprovable.** The macro's defining property cannot be established under `Typed`. |
 | `volatile` MMIO register write | one goal times out, plus `Memory model hypotheses for function` | Keep in the shell. `-wp-volatile` is on by default and must stay on. |
 | Recursive struct + recursive `predicate` | **every goal times out** | Avoid in the verified core. |
-| `(char*)` byte punning | times out under `Typed`, `Typed+cast`, `Typed+nocast`, `Bytes` | **Unprovable.** Shell only. |
+| `(char*)` byte punning | times out under `Typed`, `Typed+cast`, `Typed+nocast`; the experimental `Bytes` proves an `int` written through a `char*`, not one read through it | **Unprovable** under `Typed`. Shell only. |
 | `malloc`/`free`, `\fresh` | `Allocation, initialization and danglingness not yet implemented` | **Unsupported.** Shell only. |
 | Function-pointer ops table | mostly proves with `//@ calls f, g;`; `\valid_function` unimplemented | Workable when the callee set is statically known and small. |
 | `goto` back-edge | `Non-natural loop detected` — **WP aborts the function** | Must be rewritten before anything can be proved. |

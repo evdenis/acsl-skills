@@ -85,12 +85,12 @@ The only tier that can mislead you. Every row is detectable by grep; none by the
 | # | Construct | Observed | Technique |
 |---|---|---|---|
 | C-1 | Linked structures with a recursive `predicate` | **every goal timed out** [v], plus `Missing assigns clause` | Flat array + index handles in the verified core. If you must chase pointers: prove unfolding steps as `lemma`s rather than letting SMT unroll, raise the timeout, split into tiny functions. |
-| C-2 | `(char*)int_ptr` byte access | `Cast with incompatible pointers types (source: sint32*) (target: sint8*)` + `assigns` degrades to everything + **timeout under `Typed`, `Typed+cast`, `Typed+nocast` and `Bytes` alike** [v] | Do not byte-pun in verified code. `memcpy` with a hand-written contract, or the shell. `+cast` neither silences the warning nor helps [v]. |
+| C-2 | `(char*)int_ptr` byte access | `Cast with incompatible pointers types (source: sint32*) (target: sint8*)` + `assigns` degrades to everything + **timeout under `Typed`, `Typed+cast` and `Typed+nocast` alike** [v]. The experimental `Bytes` model proves an `int` written through a `char*` and read back, and still times out reading an `int`'s bytes [v] | Do not byte-pun in verified code. `memcpy` with a hand-written contract, or the shell. `+cast` neither silences the warning nor helps [v]. |
 | C-3 | C recursion | proves with `decreases n;` [v] | Always add `decreases`. Without it: `Missing decreases clause on recursive function f, call must be unreachable`. |
 | C-4 | Function pointer call | without `calls`: `Missing 'calls' for default behavior` + `Unknown callee, considering non-terminating call` + assigns-everything. With `//@ calls inc, inc2;`: **mostly proved** [v] | Put `//@ calls f1, f2;` immediately before every indirect call. [doc] says function pointers are unsupported; `calls` is the working escape hatch. |
 | C-5 | Floating point | `double` + `\is_finite` **fully proved** [v] | `requires \is_finite(x)` on inputs, `ensures \is_finite(\result)`. Keep `+float`; `+real` is not C semantics. |
 | C-6 | Struct by value | mostly proved [v] | Fine. For `assigns` over nested aggregates use `-wp-unfold-assigns <n>`. |
-| C-7 | Missing `assigns` anywhere in the call chain | `Missing assigns clause (assigns 'everything' instead)` [v][src] | Every function including `extern` declarations and stubs needs `assigns`. Sound, but proof-killing when omitted. |
+| C-7 | Missing `assigns` anywhere in the call chain | on a function with a body, `No 'assigns' specification for function 'f'. Callers assumptions might be imprecise.` (`wp:pedantic-assigns`), and its callers' goals fail; on a loop, `Missing assigns clause (assigns 'everything' instead)` [v][src] | Every function including `extern` declarations and stubs needs `assigns`. Sound, but proof-killing when omitted. |
 | C-8 | Loop without full annotation | missing `loop assigns` → assigns everything; missing bound invariant → RTE goals on `a[i]` fail | Every loop: `loop invariant` (bounds first, then property), `loop assigns`, `loop variant`. See `acsl-spec/references/loops.md`. |
 | C-9 | Large function, many branches | `Timeout` / `Stepout` | `-wp-split`, `-wp-split-conj`, `-wp-prop`, `-wp-fct-timeout f:t`, then split the C function. |
 | C-10 | Nonlinear arithmetic, wide `\forall` | `Timeout` | Helper lemmas, ghost witnesses, try z3/cvc5, then the ladder in `references/auto-active.md`. |
@@ -121,7 +121,7 @@ Which tier a string puts you in — that is, whether the result can be trusted. 
 | `User Error`, `Non-natural loop`, `is (potentially) recursive` | A — abort, the goal count is meaningless |
 | `not implemented yet`, `not yet implemented`, `Degenerated`, `Stronger` | A/D — rewrite the annotation |
 | `might be unsound` · `guaranteed RTE` · `not yet supported (skipped)` · `Missing RTE guards` · `interpreted as reads nothing` · `using unguarded behavior assigns` · `using complete behaviors assigns` · `Memory model hypotheses for function` · `Failed smoke-test` | **B — "proved" is not evidence** |
-| `Missing assigns clause` · `annot:missing-spec` · `Missing 'calls'` · `Unknown callee` · `Cast with incompatible pointers types` · `Timeout` · `Stepout` · `Unsuccess` | C — apply a technique |
+| `Missing assigns clause` · `No 'assigns' specification` · `annot:missing-spec` · `Missing 'calls'` · `Unknown callee` · `Cast with incompatible pointers types` · `Timeout` · `Stepout` · `Unsuccess` | C — apply a technique |
 
 That tier-B row is the list `scripts/wp.sh` greps for, and the reason it exits 3. One entry
 is conditional: with `-wp-check-memory-model` (on by default in `wp.sh`), `Memory model

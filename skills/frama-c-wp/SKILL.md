@@ -114,8 +114,9 @@ hundred.
 | CVC4 | cheap second opinion |
 | Coq | induction; manual, last resort — see the `wp-coq` skill |
 
-Confirm detection with `frama-c -wp-list-provers` before trusting a run. A prover Why3 has not
-detected is a silent no-op when you name it, not an error — see `references/toolchain.md`.
+Confirm detection with `frama-c -wp-list-provers` before trusting a run. A prover WP cannot find
+stops the run with `Unknown prover <name>`. The wrappers need only Alt-Ergo: they leave out CVC5
+or Z3 when it is not on `PATH` and print a `NOTE` saying so — see `references/toolchain.md`.
 
 ## Memory models
 

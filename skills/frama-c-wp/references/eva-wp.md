@@ -57,7 +57,8 @@ frama-c *.c -pp-annot -warn-invalid-pointer -warn-unsigned-overflow -warn-unsign
 ```
 
 - **`-rte` first**, so every function carries its guards, including code Eva never reaches.
-  Eva then evaluates them (`-rte-use-eva-results` is on by default). Keep the same kernel
+  Eva then evaluates them. `-rte-use-eva-results`, on by default, does not apply here: it
+  makes an RTE run that comes *after* Eva skip the functions Eva analysed. Keep the same kernel
   checks `wp.sh` uses: `-warn-invalid-pointer`, and the unsigned checks on by default
   (`verifiable-c/references/hostile-c.md`).
 - **WP last.** It sees only what Eva left `Maybe`.

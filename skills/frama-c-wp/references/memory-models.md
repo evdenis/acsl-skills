@@ -10,7 +10,7 @@ several of the variants trade soundness for reach.
 |---|---|---|
 | `Typed` | typed pointers, one memory chunk per C type. **The default.** | almost always |
 | `Hoare` | logic variables only, no heap at all | pure scalar functions with no pointers; very fast |
-| `Bytes` | low-level byte-addressed model — **experimental** | byte punning, in theory. Verified: it did **not** rescue a `char*` punning probe, which timed out under `Bytes` just as under `Typed` |
+| `Bytes` | low-level byte-addressed model — **experimental** | byte punning, partly. Verified: an `int` written byte by byte through a `char*` and read back as an `int` proves under `Bytes` and times out under `Typed`; reading an `int`'s low byte through an `unsigned char*` times out under both |
 | `Region` | based on the Region plug-in — **experimental** | rarely |
 | `Eva` | uses Eva's value analysis — **experimental** | rarely |
 

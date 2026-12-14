@@ -27,7 +27,8 @@ Violate these and WP cannot verify the code, or the result cannot be trusted.
    code; nothing else runs until it is gone. Forward `goto` to one cleanup label is fine.
 2. **No pointer casts.** `(char*)`, `void*` round-trips and punning produce `Cast with
    incompatible pointers types`, degrade `assigns` to everything, and time out. Verified under
-   `Typed`, `Typed+cast`, `Typed+nocast` and `Bytes` alike.
+   `Typed`, `Typed+cast` and `Typed+nocast` alike; the experimental `Bytes` model gets only the
+   simplest case through.
 3. **No unions, no bitfields.** Use a tagged struct, and an integer field with explicit masks.
    Access to either warns `might be unsound` and **still reports proved** — the most dangerous
    silent failure available.

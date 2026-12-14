@@ -41,8 +41,8 @@ Checklist, in order of how often it is the answer:
    an invariant. A loop invariant that only bounds the index proves nothing about the result.
 2. **`loop assigns` missing or too narrow.** Anything not listed is havocked; anything listed
    but not actually assigned is fine. Missing it entirely means "assigns everything".
-3. **`assigns` on a callee missing.** `Missing assigns clause (assigns 'everything' instead)` —
-   the caller then knows nothing survived the call.
+3. **`assigns` on a callee missing.** `No 'assigns' specification for function 'f'` — the
+   caller then knows nothing survived the call.
 4. **Precondition too weak.** Overflow goals need explicit bounds: `requires n <= INT_MAX - 1;`.
 5. **Aliasing not excluded.** Two pointer parameters may overlap unless you say otherwise. Add
    `requires \separated(a + (0..n-1), b + (0..m-1));`.
@@ -97,7 +97,9 @@ See the `wp-coq` skill.
 
 | WP says | Cause | Fix |
 |---|---|---|
-| `Missing assigns clause (assigns 'everything' instead)` | a callee or loop has no `assigns` | add it — every function and every loop |
+| `Missing assigns clause (assigns 'everything' instead)` | a loop has no `loop assigns` | add it — every loop |
+| `wp:pedantic-assigns` … `No 'assigns' specification for function 'f'` | a function with a body has no `assigns`; its callers' goals fail | add it — every function |
+| `Unknown prover <name>` | WP finds that prover neither on `PATH` nor in `~/.why3.conf`; for Coq, also a missing version there | install it, or name others with `-P`; `references/toolchain.md` |
 | `Missing RTE guards` | `-wp-rte` not passed | pass it; without it the score is meaningless |
 | `guaranteed RTE: assert …` | an operation that always fails: constant division by zero, oversized shift, constant that does not fit | fix the C — **WP does not count this alarm and the goals around it still "prove"**; see `references/limitations.md` B-20 |
 | `annot:missing-spec <header>:<line>` | callee's contract is in the `.c`, not the header | move it to the header — callers in other units see only the prototype |

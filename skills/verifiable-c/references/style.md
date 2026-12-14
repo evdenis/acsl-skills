@@ -16,7 +16,7 @@ Each rule states what breaks, with the exact symptom where one was observed.
 - **H2 — Every callee reachable from a verified function has a contract**, `extern`
   declarations and library stubs included. Minimum `assigns`, plus `terminates`/`exits` on a
   declaration without a body, where the defaults would be silent assumptions.
-  *Breaks:* `Missing assigns clause (assigns 'everything' instead)`, then cascading timeouts.
+  *Breaks:* `No 'assigns' specification for function 'f'`, then cascading timeouts in callers.
 - **P3 — Functions ≤ ~50 lines, one loop, ≤ ~4 branches.** VC size grows with path count.
   *Breaks:* `Timeout`/`Stepout`, and `-wp-split` stops helping.
 - **P4 — Contract in the header, body and loop annotations in the `.c`.** Mirrors WP's modular
@@ -33,7 +33,8 @@ Each rule states what breaks, with the exact symptom where one was observed.
 - **H7 — No pointer casts in verified code.** No `(char*)`, no `void*` round-trips, no punning.
   *Breaks:* `Cast with incompatible pointers types (source: sint32*) (target: sint8*)`, then
   `assigns` degrades to everything, then everything times out. Verified: this times out under
-  `Typed`, `Typed+cast`, `Typed+nocast` **and** `Bytes` alike, and `+cast` does not even
+  `Typed`, `Typed+cast` and `Typed+nocast` alike (the experimental `Bytes` model gets only
+  the simplest case through: `frama-c-wp/references/memory-models.md`), and `+cast` does not even
   silence the warning.
 - **H8 — No unions and no bitfields in verified code.** Use a tagged struct; replace a bitfield
   by an integer field with explicit masks. *Breaks:* `Accessing union fields with Typed model

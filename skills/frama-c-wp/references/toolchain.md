@@ -35,15 +35,27 @@ from the old switch, and check `frama-c -version` after sourcing `env.sh`.
 | Alt-Ergo | 2.6.3 |
 | CVC4 | 1.8 |
 | CVC5 | 1.3.4 |
-| Z3 | 5.4.1 |
+| Z3 | 5.5.0 |
 | Coq | 9.1.1 (plus `why3-coq`, mandatory for `-wp-prover coq`) |
 
 This table is where the verified release is named. The rest of the skillset describes
 behaviour, and says so where releases differ.
 
-Coq 9 is the Rocq Prover. Why3 1.8.2 detects Coq 8.16 to 8.20 by itself; this one was entered
-in `~/.why3.conf` by hand. The binary bundle of Frama-C embeds a Why3 without the Coq library,
-so Coq proofs need more than the bundle (`wp-coq/references/coq-anatomy.md`).
+Coq 9 is the Rocq Prover. Why3 1.8.2 cannot read the version that Coq 9 or CVC5 1.3 print, so
+`why3 config detect` writes both into `~/.why3.conf` with `version = ""`. The versions in the
+table were entered there by hand:
+
+```
+[partial_prover]
+name = "Coq"
+path = "<switch>/bin/coqtop"
+version = "9.1.1"
+```
+
+Without that, `-wp-prover coq` stops with `Unknown prover coq`, and CVC5 runs but is missing
+from `-wp-list-provers`. Z3 5.5.0 is newer than any version Why3 1.8.2 knows; it is registered
+anyway, and runs. The binary bundle of Frama-C embeds a Why3 without the Coq library, so Coq
+proofs need more than the bundle (`wp-coq/references/coq-anatomy.md`).
 
 Confirm the provers are visible before trusting a run:
 
@@ -51,10 +63,13 @@ Confirm the provers are visible before trusting a run:
 frama-c -wp-list-provers
 ```
 
-**A prover Why3 has not detected is a silent no-op, not an error** — `-wp-prover CVC5` on an
-install where Why3's version regexp does not match the installed CVC5 simply does nothing, and
-the run looks like the goals were hard. Check this list first when a prover seems useless.
-Re-running `why3 config detect` after installing a solver is what registers it.
+WP looks for a prover in `~/.why3.conf` and, in current releases, on `PATH` as well
+(`-wp-why3-detect`, on by default), so an SMT solver needs no configuration step. A prover
+named with `-wp-prover` that is in neither place stops the run: `User Error: Unknown prover
+cvc5`. That is why the wrapper scripts, which default to Alt-Ergo, CVC5 and Z3, leave out
+whichever of CVC5 and Z3 is not on `PATH` and say so in a `NOTE` line; `-P` names the provers
+explicitly. `-wp-list-provers` shows every prover WP can run except one whose version Why3
+could not read.
 
 ## Canonical flag set
 

@@ -15,8 +15,10 @@ writes `S/interactive/<goal>.v`. The goal id is `lemma_<name>` for an ACSL `lemm
 
 `Unknown prover coq` means Why3 does not see Coq; `frama-c -wp-list-provers` shows what it
 does see. Why3 accepts Coq only when its own Coq library is installed (`why3-coq` in opam,
-`$(why3 --print-libdir)/coq`). A Frama-C installed from the binary bundle embeds a Why3
-without it. With a separate Why3 of the same version that has the library,
+`$(why3 --print-libdir)/coq`) and `~/.why3.conf` gives Coq's version. A Why3 older than the
+Coq it finds cannot read that version and records it empty; enter it by hand
+(`frama-c-wp/references/toolchain.md`). A Frama-C installed from the binary bundle embeds a Why3
+without the library. With a separate Why3 of the same version that has the library,
 `export WHY3LIB="$(why3 --print-libdir)"` makes the embedded one use it [v].
 
 Modes for `-wp-interactive`:
@@ -41,8 +43,8 @@ Require Import BuiltIn.
 (* Why3 goal *)
 Theorem wp :
   forall (t:addr -> Z) (a:addr) (i:Z), ... .
-(* Why3 intros t a i h1 h2. *)  <- the raw auto-generated names
 Proof.
+intros t a i h1 h2.            <- generated, with the raw names; yours to replace
   ...                          <- YOUR PROOF GOES HERE, and only here
 Qed.
 ```
@@ -58,9 +60,10 @@ the theorem in the old files before the first run —
 `sed -i 's/^Theorem wp_goal :/Theorem wp :/' S/interactive/*.v` — or move the script back
 from that comment; both re-prove unchanged [v].
 
-The `(* Why3 intros ... *)` comment shows the raw hypothesis names. Re-`intros` with
-meaningful ones instead — `intros K L a i k n. intros kUpper kLower iNN L32 K32.` — which
-makes the proof readable and survives regeneration.
+A new proof starts with a generated `intros` line carrying the raw hypothesis names (files
+from older setups carry it as a `(* Why3 intros ... *)` comment above `Proof.` instead). Replace it with
+meaningful names — `intros K L a i k n. intros kUpper kLower iNN L32 K32.` — which makes the
+proof readable and survives regeneration.
 
 ## Name mangling: ACSL to Coq
 

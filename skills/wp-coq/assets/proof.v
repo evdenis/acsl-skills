@@ -16,12 +16,12 @@ Theorem wp :
   forall (t:addr -> Numbers.BinNums.Z) (a:addr) (n:Numbers.BinNums.Z),
   is_sint32_chunk t -> (0 <= n)%Z ->
   (0 <= (L_Example t a n))%Z.
-(* Why3 intros t a n h1 h2. *)   (* raw names; rename them below for readability *)
 Proof.
   Require Import Psatz.          (* lia *)
   Require Import ZArith.
 
-  (* Name hypotheses after the ACSL variables and labels. The is_sint32* hypotheses are
+  (* The generated proof starts with `intros t a n h1 h2.`, the raw names. Replace it:
+     name hypotheses after the ACSL variables and labels. The is_sint32* hypotheses are
      almost always needed by lia later, so intro them explicitly. *)
   intros L a n L32 nNN.
 
