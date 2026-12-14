@@ -21,11 +21,16 @@ opam is visible to Why3. The same variable selects a Frama-C installed from the 
 which has no switch to name: `FRAMAC_EXTRA_BIN=<prefix>/frama-c/bin:$HOME/.local/bin`. Nothing pins a switch name, so the skillset moves between machines
 unchanged; if no `frama-c` can be found it fails loudly rather than half-working.
 
+Current releases need OCaml 5.2 or later; older ones built on OCaml 4.14. An upgrade therefore
+usually means a new opam switch, and while the old switch still has `frama-c`, step 2 can pick
+it whenever the new switch is not the current one. Set `FRAMAC_SWITCH`, or remove `frama-c`
+from the old switch, and check `frama-c -version` after sourcing `env.sh`.
+
 ## Versions this was verified against
 
 | Tool | Version |
 |---|---|
-| Frama-C | 34.0~beta (Selenium) |
+| Frama-C | 34.0 (Selenium) |
 | Why3 | 1.8.2 |
 | Alt-Ergo | 2.6.3 |
 | CVC4 | 1.8 |

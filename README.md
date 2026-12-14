@@ -58,10 +58,11 @@ Copy all five together. Each skill is self-contained, but several point into ano
 
 Frama-C with the WP plugin, Why3, and at least Alt-Ergo; CVC5 and Z3 are recommended and
 `wp-coq` additionally needs Coq with Why3's Coq library (`why3-coq`). Last verified against
-Frama-C 34.0~beta (Selenium); `skills/frama-c-wp/references/toolchain.md` has the full list of
+Frama-C 34.0 (Selenium); `skills/frama-c-wp/references/toolchain.md` has the full list of
 versions. The wrapper scripts find the toolchain themselves — `$FRAMAC_SWITCH` if set,
 otherwise the opam switch that contains `frama-c`, otherwise whatever is on `PATH`. Nothing
-pins a switch name.
+pins a switch name. On Windows, run under WSL or a Linux container: Frama-C's native Windows
+build cannot yet call Why3, so WP there has no provers.
 
 ## Running the tools
 
